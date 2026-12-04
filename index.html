@@ -103,9 +103,9 @@ nav button.on{color:var(--ac)}
 .cnav b{font:700 19px Outfit,sans-serif;text-transform:capitalize}
 .cnav button{width:40px;height:40px;border-radius:12px;background:var(--hd);font-size:20px;font-weight:700}
 .cnav button:disabled{opacity:.3}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cg i{font-style:normal;text-align:center;font-size:11.5px;font-weight:700;color:var(--mu);padding-bottom:2px}
-.cg button{aspect-ratio:1/1.08;border-radius:12px;background:var(--hd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;position:relative;border:2px solid transparent}
+.cg button{aspect-ratio:1/1.08;min-width:0;padding:0;border-radius:12px;background:var(--hd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;position:relative;border:2px solid transparent}
 .cg button small{font-size:9.5px;font-weight:700;line-height:1}
 .cg button.td{border-color:var(--ac)}
 .cg button.sel{outline:3px solid var(--fg);outline-offset:-1px}
@@ -149,7 +149,7 @@ nav button.on{color:var(--ac)}
 <div class="gate hidden" id="gate">
   <img src="logo.png" alt="Restaurante Ya">
   <h1>Horario Ya</h1>
-  <p>Escribe el PIN del equipo</p>
+  <p>Escribe tu código personal</p>
   <div class="pin" id="pin"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"></div>
   <div class="gerr" id="gerr"></div>
 </div>
@@ -198,8 +198,16 @@ let D=null,ME=LS.get("hy_name")||"",VIEW="mis",EQD=null,EQMODE=LS.get("hy_eqmode
 
 /* ---------- Datos cifrados ---------- */
 const ub=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-async function getRaw(){const r=await fetch("data.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("nodata");const tx=await r.text();const ls=tx.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!ls.length)throw new Error("nodata");return{meta:JSON.parse(ls[0]),ct:ls.slice(1).join("")}}
-async function decrypt(raw,pin){const enc=new TextEncoder(),m=raw.meta;
+async function getRaw(){const r=await fetch("data.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("nodata");const tx=await r.text();const ls=tx.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!ls.length)throw new Error("nodata");const b=ls.slice(1);return{meta:JSON.parse(ls[0]),slots:b.filter(x=>x.startsWith("S ")).map(x=>{const q=x.split(" ");return{i:q[1],c:q[2]}}),ct:b.filter(x=>!x.startsWith("S ")).join("")}}
+const gunz=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+async function decrypt(raw,code){const enc=new TextEncoder(),m=raw.meta;if(m.v===2){
+ const km=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
+ const kk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(m.salt),iterations:m.it||150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ for(const s of raw.slots){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(s.i)},kk,ub(s.c))))}catch(e){continue}
+  const dk=await crypto.subtle.importKey("raw",ub(o.k),"AES-GCM",false,["decrypt"]);let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m.iv)},dk,ub(raw.ct)));if(m.z)pt=await gunz(pt);
+  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;return d}
+ throw new Error("code")}
+ const pin=code;
  const km=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(m.salt),iterations:m.it||200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
  let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m.iv)},key,ub(raw.ct)));
@@ -209,19 +217,19 @@ async function decrypt(raw,pin){const enc=new TextEncoder(),m=raw.meta;
 async function boot(){
  let raw;
  try{raw=await getRaw()}catch(e){$("#loading").textContent=e.message==="nodata"?"Todavía no hay horario publicado.":"Sin conexión. Inténtalo de nuevo.";return}
- const pin=LS.get("hy_pin");
- if(pin){try{D=await decrypt(raw,pin);return start()}catch(e){LS.del("hy_pin")}}
+ const pin=LS.get("hy_code");
+ if(pin){try{D=await decrypt(raw,pin);return start()}catch(e){LS.del("hy_code");$("#gerr").textContent="Tu código ya no es válido. Pídele uno nuevo a Jacobo."}}
  $("#loading").classList.add("hidden");showGate(raw)}
 
 function showGate(raw){const g=$("#gate"),ins=[...g.querySelectorAll("input")],er=$("#gerr");g.classList.remove("hidden");ins[0].focus();
  const tryPin=async()=>{const pin=ins.map(i=>i.value).join("");if(pin.length<4)return;er.textContent="Comprobando…";
-  try{D=await decrypt(raw,pin);LS.set("hy_pin",pin);g.classList.add("hidden");start()}catch(e){er.textContent="PIN incorrecto";ins.forEach(i=>i.value="");ins[0].focus()}};
+  try{D=await decrypt(raw,pin);LS.set("hy_code",pin);g.classList.add("hidden");start()}catch(e){er.textContent="Código incorrecto";ins.forEach(i=>i.value="");ins[0].focus()}};
  ins.forEach((i,j)=>{i.addEventListener("input",()=>{i.value=i.value.replace(/\D/g,"").slice(-1);if(i.value&&j<3)ins[j+1].focus();tryPin()});
   i.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!i.value&&j>0){ins[j-1].focus();ins[j-1].value=""}});
   i.addEventListener("paste",e=>{const t=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,4);if(t.length===4){e.preventDefault();ins.forEach((x,k)=>x.value=t[k]);tryPin()}})})}
 
 function start(){$("#loading").classList.add("hidden");
- if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
+ if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
  tip();go(VIEW)}
@@ -240,7 +248,10 @@ function tip(){const st=window.matchMedia("(display-mode: standalone)").matches|
 /* ---------- Utilidades de turnos ---------- */
 function myRows(day){const out=[];day.tables.forEach(t=>t.rows.forEach(r=>{if(nz(r.n)===nz(ME))out.push({t,r})}));return out}
 function calOf(iso){return((D.cal||{})[ME]||[]).filter(e=>e[0]===iso)}
-function segs(r){const a=r.r||[],o=[];if(a.length>=3&&a[1]!==""&&a[1]!=null)o.push({p:a[0]||"",a:+a[1],b:+a[2]});if(a.length>6&&a[5]!==""&&a[5]!=null)o.push({p:a[4]||"",a:+a[5],b:+a[6]});return o}
+function segsR(r){const a=r.r||[],o=[];if(a.length>=3&&a[1]!==""&&a[1]!=null)o.push({p:a[0]||"",a:+a[1],b:+a[2]});if(a.length>6&&a[5]!==""&&a[5]!=null)o.push({p:a[4]||"",a:+a[5],b:+a[6]});return o}
+const tm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec((t||"").trim());return m?(+m[1]===0?24:+m[1])+(+m[2])/60:null};
+function segs(r){const cs=(r.c||[]).filter(c=>c[1]&&!/^#f{3}(f{3})?$/i.test(c[1])).sort((x,y)=>x[0]-y[0]);if(!cs.length)return segsR(r);const g=[];cs.forEach(c=>{const L=g[g.length-1];if(L&&c[0]===L[L.length-1][0]+1)L.push(c);else g.push([c])});
+ const R=segsR(r);return g.map(G=>{const f=G[0],l=G[G.length-1],a=tm(f[2])??f[0],b=tm(l[2])??l[0];const near=R.slice().sort((x,y)=>Math.abs(x.a-a)-Math.abs(y.a-a))[0];const lab=G.map(c=>(c[2]||"").trim()).find(t=>t&&tm(t)===null)||"";return{p:(near&&Math.abs(near.a-a)<=2&&near.p)?near.p:lab,a,b:b<=a?Math.max(b,a):b}})}
 function cellTags(r,ex){const s=new Set();(r.c||[]).forEach(c=>{const t=(c[2]||"").trim();if(t&&!/^\d{1,2}:\d{2}$/.test(t)&&!ex.some(e=>nz(e)===nz(t)))s.add(t)});return[...s]}
 function segColor(r,s){const h=Math.max(7,Math.min(24,Math.floor(s.a)+1));const c=(r.c||[]).find(c=>c[0]===h&&c[1])||(r.c||[]).find(c=>c[0]>=Math.floor(s.a)&&c[1]);return c?c[1]:"#0ff"}
 function secName(t){return/coc/i.test(t.hd)?"Cocina":"Sala"}
@@ -308,10 +319,10 @@ const TITLES={mis:"Mis turnos",eq:"Equipo",cal:"Mi calendario"};
 function go(v){VIEW=v;["mis","eq","cal"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#htitle").textContent=TITLES[v];
  ({mis:vMis,eq:vEq,cal:vCal})[v]();window.scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
-$("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div><h3>${eh(ME)}</h3><button class="it" data-a="name">👤 Cambiar de nombre</button><button class="it" data-a="reload">🔄 Actualizar horario</button><button class="it" data-a="out">🔒 Olvidar el PIN en este móvil</button><button class="it" data-a="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;document.body.appendChild(s);
+$("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div><h3>${eh(ME)}</h3>${D&&D.me?"":`<button class="it" data-a="name">👤 Cambiar de nombre</button>`}<button class="it" data-a="reload">🔄 Actualizar horario</button><button class="it" data-a="out">🔒 Cerrar sesión en este móvil</button><button class="it" data-a="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-a]");if(e.target===s||b&&b.dataset.a==="x"){s.remove();return}if(!b)return;s.remove();const a=b.dataset.a;
-  if(a==="name"){["#hdr","#main","#nav"].forEach(x=>$(x).classList.add("hidden"));showPicker()}else if(a==="reload")location.reload();else if(a==="out"){LS.del("hy_pin");location.reload()}}};
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D){getRaw().then(raw=>decrypt(raw,LS.get("hy_pin")||"")).then(nd=>{if(nd.at!==D.at){D=nd;start()}}).catch(()=>{})}});
+  if(a==="name"){["#hdr","#main","#nav"].forEach(x=>$(x).classList.add("hidden"));showPicker()}else if(a==="reload")location.reload();else if(a==="out"){LS.del("hy_code");LS.del("hy_pin");location.reload()}}};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D){getRaw().then(raw=>decrypt(raw,LS.get("hy_code")||"")).then(nd=>{if(nd.at!==D.at){D=nd;start()}}).catch(()=>{})}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
 </script>
