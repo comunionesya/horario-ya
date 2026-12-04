@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1424">
+<meta name="theme-color" content="#6b1e17">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
 <style>
-:root{--bg:#f3f5fa;--fg:#121a2e;--mu:#5c6683;--bd:#dbe0ee;--hd:#e9edf8;--card:#fff;--ac:#0e9f8e;--acfg:#fff;--sh:0 1px 2px rgba(18,26,46,.06),0 8px 24px rgba(18,26,46,.08);
+:root{--bg:#f3f5fa;--fg:#121a2e;--mu:#5c6683;--bd:#dbe0ee;--hd:#e9edf8;--card:#fff;--ac:#9b2c23;--acfg:#fff;--sh:0 1px 2px rgba(18,26,46,.06),0 8px 24px rgba(18,26,46,.08);
  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -23,9 +23,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit}
 .hidden{display:none!important}
 /* Cabecera */
-header{position:sticky;top:0;z-index:20;background:linear-gradient(115deg,#0b1424,#1b3a5c 70%,#0e6b72);color:#fff;padding:calc(var(--top) + 14px) 18px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(115deg,#3d0f0c,#6b1e17 60%,#9b2c23);color:#fff;padding:calc(var(--top) + 14px) 18px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .hrow{display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:10px;flex:none}
+.logo{width:40px;height:40px;border-radius:10px;flex:none;background:#fff}
 .htt{flex:1;min-width:0}.htt b{display:block;font:700 20px Outfit,"DM Sans",sans-serif;letter-spacing:-.01em}.htt small{display:block;opacity:.8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .me{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{padding:16px 14px calc(96px + var(--bot));max-width:760px;margin:0 auto}
@@ -40,7 +40,7 @@ nav button.on{color:var(--ac)}
 .empty{color:var(--mu);text-align:center;padding:30px 10px}
 /* Mis turnos */
 .dcard{padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
-.dcard.today{border:2px solid var(--ac);box-shadow:0 8px 26px rgba(14,159,142,.25)}
+.dcard.today{border:2px solid var(--ac);box-shadow:0 8px 26px rgba(155,44,35,.22)}
 .dcard.past{opacity:.55}
 .dd{width:54px;flex:none;text-align:center;border-radius:14px;background:var(--hd);padding:7px 0}
 .dd small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase}
@@ -119,8 +119,8 @@ nav button.on{color:var(--ac)}
 .cdet h4{margin:0 0 6px;font-size:16px}
 .cdet p{margin:4px 0;font-size:14px}
 /* Pantallas de inicio */
-.gate{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0b1424,#1b3a5c 65%,#0e6b72);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.gate img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.gate{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#3d0f0c,#6b1e17 60%,#9b2c23);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.gate img{width:150px;height:auto;background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .gate h1{font:700 30px Outfit,sans-serif;margin:16px 0 4px}
 .gate p{opacity:.85;margin:0 0 20px}
 .pin{display:flex;gap:10px;margin-bottom:14px}
@@ -128,7 +128,7 @@ nav button.on{color:var(--ac)}
 .pin input:focus{background:rgba(255,255,255,.28)}
 .gerr{color:#ffb3b3;font-weight:700;min-height:22px}
 .picker{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
-.picker .ph{background:linear-gradient(115deg,#0b1424,#1b3a5c 70%,#0e6b72);color:#fff;padding:calc(var(--top) + 18px) 18px 16px}
+.picker .ph{background:linear-gradient(115deg,#3d0f0c,#6b1e17 60%,#9b2c23);color:#fff;padding:calc(var(--top) + 18px) 18px 16px}
 .picker .ph b{font:700 22px Outfit,sans-serif;display:block}
 .picker .ph input{width:100%;margin-top:12px;border:0;border-radius:12px;padding:12px 14px;font-size:16px}
 .plist{flex:1;overflow:auto;padding:12px 14px calc(20px + var(--bot));display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
@@ -147,7 +147,7 @@ nav button.on{color:var(--ac)}
 <div class="loading" id="loading">Cargando el horario…</div>
 
 <div class="gate hidden" id="gate">
-  <img src="icon-192.png" alt="">
+  <img src="logo.png" alt="Restaurante Ya">
   <h1>Horario Ya</h1>
   <p>Escribe el PIN del equipo</p>
   <div class="pin" id="pin"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"><input inputmode="numeric" maxlength="1" autocomplete="off"></div>
