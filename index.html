@@ -143,6 +143,16 @@ nav button.on{color:var(--ac)}
 .sheet>div{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--bot))}
 .sheet h3{margin:0 0 12px;font:700 20px Outfit,sans-serif}
 .sheet button.it{display:block;width:100%;text-align:left;padding:14px 12px;border-radius:12px;background:var(--hd);margin-bottom:8px;font-weight:700}
+.reqb{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:16px;background:var(--ac);color:#fff;font-weight:700;font-size:16px;box-shadow:var(--sh)}
+.reqbar{background:#fff8e1;border:2px solid #ffc000;border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.reqbar b{display:block;font-size:16px}.reqbar small{color:#5a3b00}
+.reqa{display:flex;gap:8px;margin-top:10px}.reqa button{flex:1;padding:10px;border-radius:12px;background:#fff;font-weight:700}.reqa button.pri{background:var(--ac);color:#fff}.reqa button:disabled{opacity:.4}
+.cg button.rq{border:2px dashed #e0a800}.cg button.dn{opacity:.6;text-decoration:line-through}.cg button.rs{background:var(--ac)!important;color:#fff!important}
+.rst{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#ffe08a;color:#5a3b00}.rst.ok{background:#c9f2d4;color:#0d5c2a}.rst.no{background:#e4e6ec;color:#555}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;padding:10px 4px;border-radius:12px;background:var(--hd);font-weight:700;font-size:13px}.seg button.on{background:var(--ac);color:#fff}
+.sheet textarea{width:100%;min-height:80px;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:10px;box-sizing:border-box}
+.sheet button.it.pri{background:var(--ac);color:#fff}.rqerr{color:#c00;font-weight:600;min-height:18px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:calc(90px + var(--bot));transform:translateX(-50%) translateY(20px);opacity:0;z-index:70;background:#0d5c2a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .loading{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mu);font-weight:700}
 </style>
 </head>
@@ -198,7 +208,7 @@ const nz=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").
 const KL={V:["Vacaciones","#5b9bd5"],R:["Rotativo","#ffc000"],S:["Libre semanal","#d9b3ff"],L:["Libre concedida","#ff9aa2"],M:["Libre al mediodía","#ff9aa2"],N:["Libre por la noche","#ff9aa2"]};
 const NC={r1:"#ff3333",r2:"#ffff00",r3:"#00ff00"};
 const lum=c=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c||"");if(!m)return 1;let x=m[1];if(x.length===3)x=x.split("").map(a=>a+a).join("");const n=parseInt(x,16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
-let D=null,ME=LS.get("hy_name")||"",VIEW="eq",EQD=null,EQMODE=LS.get("hy_eqm2")||"cuadrante",CM=null,CSEL=null,SHOWPAST=false;
+let CFGA={},REQ=null,D=null,ME=LS.get("hy_name")||"",VIEW="eq",EQD=null,EQMODE=LS.get("hy_eqm2")||"cuadrante",CM=null,CSEL=null,SHOWPAST=false;
 
 /* ---------- Datos cifrados ---------- */
 const ub=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -209,7 +219,7 @@ async function decrypt(raw,code){const enc=new TextEncoder(),m=raw.meta;if(m.v==
  const kk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(m.salt),iterations:m.it||150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
  for(const s of raw.slots){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(s.i)},kk,ub(s.c))))}catch(e){continue}
   const dk=await crypto.subtle.importKey("raw",ub(o.k),"AES-GCM",false,["decrypt"]);let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m.iv)},dk,ub(raw.ct)));if(m.z)pt=await gunz(pt);
-  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;return d}
+  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;d.myp=o.p||[];return d}
  throw new Error("code")}
  const pin=code;
  const km=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
@@ -219,6 +229,7 @@ async function decrypt(raw,code){const enc=new TextEncoder(),m=raw.meta;if(m.v==
  return JSON.parse(new TextDecoder().decode(pt))}
 
 async function boot(){
+ try{CFGA=await (await fetch("config.json?t="+Date.now(),{cache:"no-store"})).json()}catch(e){CFGA={}}
  let raw;
  try{raw=await getRaw()}catch(e){$("#loading").textContent=e.message==="nodata"?"Todavía no hay horario publicado.":"Sin conexión. Inténtalo de nuevo.";return}
  const pin=LS.get("hy_code");
@@ -299,24 +310,50 @@ function vEq(){const el=$("#v-eq"),days=D.days||[],t=isoOf(new Date());if(!days.
  const on=el.querySelector("#eqdays .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"})}
 
 /* ---------- Mi calendario ---------- */
+const FRL={dia:"Todo el día",med:"Solo mediodía",noche:"Solo noche"};
+function mySent(){let L=[];try{L=JSON.parse(LS.get("hy_sent")||"[]")}catch(e){}const my=D.myp||[];return L.filter(x=>Date.now()-x.at<45*864e5&&!my.some(p=>p[0]===x.f&&p[1]===x.t&&p[2]===x.fr))}
+function myReqs(){const o=(D.myp||[]).map(p=>({f:p[0],t:p[1],fr:p[2],st:p[3],m:p[4]}));mySent().forEach(x=>o.push({f:x.f,t:x.t,fr:x.fr,st:"Enviada",m:x.m}));return o.sort((a,b)=>b.f.localeCompare(a.f))}
 function vCal(){const el=$("#v-cal"),t=new Date(),tI=isoOf(t);if(!CM)CM=new Date(t.getFullYear(),t.getMonth(),1);
  const mine=(D.cal||{})[ME]||[],by={};mine.forEach(e=>(by[e[0]]=by[e[0]]||[]).push(e));
+ const rq={};myReqs().forEach(r=>{if(r.st==="Concedido")return;for(let d=pD(r.f);d<=pD(r.t);d.setDate(d.getDate()+1)){const k=isoOf(d);if(!rq[k]||r.st!=="Denegado")rq[k]=r}});
  const work={};(D.days||[]).forEach(d=>{const rs=myRows(d);if(rs.length){const s=rs.flatMap(x=>segs(x.r));work[d.iso]=s.length?T(Math.min(...s.map(x=>x.a))):"✓"}});
  const lo=pD(D.calFrom||D.from),hi=pD(D.calTo||D.to),minM=lo?new Date(lo.getFullYear(),lo.getMonth(),1):null,maxM=hi?new Date(hi.getFullYear(),hi.getMonth(),1):null;
  const y=CM.getFullYear(),m=CM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
  let g=["L","M","X","J","V","S","D"].map(x=>`<i>${x}</i>`).join("");for(let i=0;i<first;i++)g+="<span></span>";
- for(let d=1;d<=nd;d++){const iso=y+"-"+p2(m+1)+"-"+p2(d),es=by[iso]||[],k=es.length?es[0][1]:"",w=work[iso];
-  const cls=[k?"k-"+k:(w?"wk":""),iso===tI?"td":"",iso===CSEL?"sel":"",iso<tI?"ps":""].join(" ");
-  g+=`<button data-d="${iso}" class="${cls}">${d}${w&&!k?`<small>${w}</small>`:k?`<small>${k==="M"?"½ med":k==="N"?"½ noche":KL[k]?KL[k][0].split(" ")[0]:""}</small>`:""}</button>`}
- let det="";if(CSEL){const es=by[CSEL]||[],dd=pD(CSEL),day=(D.days||[]).find(x=>x.iso===CSEL);det=`<div class="cdet"><h4>${DL[dd.getDay()][0].toUpperCase()+DL[dd.getDay()].slice(1)} ${dd.getDate()} de ${MN[dd.getMonth()]}</h4>`;
-  es.forEach(e=>{const k=KL[e[1]]||["Libre","#ff9aa2"];det+=`<p><span class="chip" style="background:${k[1]}">${k[0]}</span>${e[2]&&e[1]!=="R"&&e[1]!=="S"?" "+eh(e[2]):""}</p>`});
-  if(day){const rs=myRows(day);rs.forEach(({t:tb,r})=>segs(r).forEach(s=>{det+=`<p><b>${T(s.a)} – ${s.b>=24?"0:00":T(s.b)}</b> · ${eh(s.p||secName(tb))}</p>`}));if(!rs.length&&!es.length)det+=`<p style="color:var(--mu)">No estás en el horario este día.</p>`}
-  else if(!es.length)det+=`<p style="color:var(--mu)">Este día todavía no está publicado.</p>`;det+="</div>"}
- el.innerHTML=`<div class="card"><div class="cal"><div class="cnav"><button id="cp" ${minM&&CM<=minM?"disabled":""}>‹</button><b>${MN[m]} ${y}</b><button id="cn" ${maxM&&CM>=maxM?"disabled":""}>›</button></div><div class="cg" id="cg">${g}</div>
-  <div class="leg"><span><em style="background:#c9f2d4"></em>Trabajas</span><span><em style="background:#5b9bd5"></em>Vacaciones</span><span><em style="background:#ffc000"></em>Rotativo</span><span><em style="background:#d9b3ff"></em>Libre semanal</span><span><em style="background:#ff9aa2"></em>Libre concedida</span></div></div>${det}</div>
+ for(let d=1;d<=nd;d++){const iso=y+"-"+p2(m+1)+"-"+p2(d),es=by[iso]||[],k=es.length?es[0][1]:"",w=work[iso],q=rq[iso],inR=REQ&&REQ.a&&iso>=REQ.a&&iso<=(REQ.b||REQ.a);
+  const cls=[k?"k-"+k:(w?"wk":""),q&&!k?(q.st==="Denegado"?"dn":"rq"):"",inR?"rs":"",iso===tI?"td":"",!REQ&&iso===CSEL?"sel":"",iso<tI?"ps":""].join(" ");
+  const sub=k?(k==="M"?"½ med":k==="N"?"½ noche":KL[k]?KL[k][0].split(" ")[0]:""):q?(q.st==="Denegado"?"Denegado":"Pedido"):w||"";
+  g+=`<button data-d="${iso}" class="${cls}">${d}${sub?`<small>${sub}</small>`:""}</button>`}
+ let det="";if(CSEL&&!REQ){const es=by[CSEL]||[],dd=pD(CSEL),day=(D.days||[]).find(x=>x.iso===CSEL),q=rq[CSEL];det=`<div class="cdet"><h4>${DL[dd.getDay()][0].toUpperCase()+DL[dd.getDay()].slice(1)} ${dd.getDate()} de ${MN[dd.getMonth()]}</h4>`;
+  es.forEach(e=>{const k=KL[e[1]]||["Libre","#ff9aa2"];det+=`<p><span class="chip" style="background:${k[1]}">${k[0]}</span></p>`});
+  if(q)det+=`<p><span class="chip" style="background:${q.st==="Denegado"?"#e4e6ec":"#ffe08a"}">${q.st==="Denegado"?"Solicitud denegada":"Solicitud pendiente"}</span> ${eh(FRL[q.fr]||"")}</p>`;
+  if(day){const rs=myRows(day);rs.forEach(({t:tb,r})=>segs(r).forEach(s=>{det+=`<p><b>${T(s.a)} – ${s.b>=24?"0:00":T(s.b)}</b> · ${eh(s.p||secName(tb))}</p>`}));if(!rs.length&&!es.length&&!q)det+=`<p style="color:var(--mu)">No estás en el horario este día.</p>`}
+  else if(!es.length&&!q)det+=`<p style="color:var(--mu)">Este día todavía no está publicado.</p>`;det+="</div>"}
+ const canReq=!!(CFGA&&CFGA.form);
+ let top=canReq?(REQ?`<div class="reqbar"><b>${REQ.a?(REQ.b&&REQ.b!==REQ.a?"Del "+fmtShort(REQ.a)+" al "+fmtShort(REQ.b):"Solo el "+fmtShort(REQ.a)):"Toca el primer día que quieres libre"}</b><small>${REQ.a?"Toca otro día para elegir hasta cuándo, o continúa.":"Luego toca el último día (o continúa si es solo uno)."}</small><div class="reqa"><button id="rqx">Cancelar</button><button id="rqok" class="pri" ${REQ.a?"":"disabled"}>Continuar</button></div></div>`:`<button class="reqb" id="reqb">🙋 Pedir días libres</button>`):"";
+ const L=myReqs();const lst=L.length?`<div class="card"><div class="tsec">MIS SOLICITUDES</div>${L.map(r=>`<div class="pr"><div class="pt"><small>${r.f===r.t?fmtShort(r.f):fmtShort(r.f)+" – "+fmtShort(r.t)} <i>· ${eh(FRL[r.fr]||"")}</i></small>${r.m?`<div style="font-size:12.5px;color:var(--mu)">${eh(r.m)}</div>`:""}</div><span class="rst ${r.st==="Concedido"?"ok":r.st==="Denegado"?"no":""}">${r.st==="Enviada"?"Enviada · pendiente":r.st}</span></div>`).join("")}</div>`:"";
+ el.innerHTML=`${top}<div class="card"><div class="cal"><div class="cnav"><button id="cp" ${minM&&CM<=minM?"disabled":""}>‹</button><b>${MN[m]} ${y}</b><button id="cn" ${maxM&&CM>=maxM?"disabled":""}>›</button></div><div class="cg" id="cg">${g}</div>
+  <div class="leg"><span><em style="background:#c9f2d4"></em>Trabajas</span><span><em style="background:#5b9bd5"></em>Vacaciones</span><span><em style="background:#ffc000"></em>Rotativo</span><span><em style="background:#d9b3ff"></em>Libre semanal</span><span><em style="background:#ff9aa2"></em>Libre concedida</span><span><em style="background:#fff;border:2px dashed #e0a800"></em>Pedido</span></div></div>${det}</div>${lst}
   <div style="color:var(--mu);font-size:12.5px;text-align:center;margin-top:6px">Los turnos salen solo en los días publicados. Vacaciones, rotativos y libres se ven por adelantado.</div>`;
  $("#cp").onclick=()=>{CM=new Date(y,m-1,1);vCal()};$("#cn").onclick=()=>{CM=new Date(y,m+1,1);vCal()};
- $("#cg").onclick=e=>{const b=e.target.closest("button[data-d]");if(b){CSEL=CSEL===b.dataset.d?null:b.dataset.d;vCal()}}}
+ const rb=$("#reqb");if(rb)rb.onclick=()=>{REQ={a:"",b:""};CSEL=null;vCal()};
+ const rx=$("#rqx");if(rx)rx.onclick=()=>{REQ=null;vCal()};
+ const ro=$("#rqok");if(ro)ro.onclick=()=>reqSheet();
+ $("#cg").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;const v=b.dataset.d;
+  if(REQ){if(v<tI)return;if(!REQ.a||REQ.b)REQ={a:v,b:""};else if(v<REQ.a)REQ={a:v,b:REQ.a};else REQ.b=v;vCal();return}
+  CSEL=CSEL===v?null:v;vCal()}}
+function reqSheet(){const a=REQ.a,b=REQ.b||REQ.a,s=document.createElement("div");s.className="sheet";let fr="dia";
+ s.innerHTML=`<div><h3>Pedir días libres</h3><p style="margin:0 0 12px;font-weight:700">${a===b?"El "+fmtShort(a):"Del "+fmtShort(a)+" al "+fmtShort(b)}</p>
+  <div class="seg">${Object.entries(FRL).map(([k,v])=>`<button data-fr="${k}" class="${k===fr?"on":""}">${v}</button>`).join("")}</div>
+  <textarea id="rqm" maxlength="200" placeholder="Motivo (opcional)"></textarea><div class="rqerr" id="rqe"></div>
+  <button class="it pri" id="rqs" style="text-align:center">Enviar solicitud</button><button class="it" id="rqc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);
+ s.onclick=async e=>{if(e.target===s||e.target.id==="rqc"){s.remove();return}const f=e.target.closest("[data-fr]");if(f){fr=f.dataset.fr;s.querySelectorAll("[data-fr]").forEach(x=>x.classList.toggle("on",x===f));return}
+  if(e.target.id==="rqs"){const bt=e.target;bt.disabled=true;bt.textContent="Enviando…";try{await sendReq(a,b,fr,($("#rqm").value||"").trim());s.remove();REQ=null;vCal();toast("✅ Solicitud enviada. Queda pendiente hasta que Jacobo la revise.")}catch(x){$("#rqe").textContent="No se pudo enviar. Comprueba la conexión.";bt.disabled=false;bt.textContent="Enviar solicitud"}}}}
+async function sendReq(f,t,fr,m){const c=CFGA,e=c.e||{},fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,f);fd.append(e.t,t);fd.append(e.r,fr);fd.append(e.m,m||"-");
+ await fetch(c.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});
+ let L=[];try{L=JSON.parse(LS.get("hy_sent")||"[]")}catch(x){}L.push({f,t,fr,m,at:Date.now()});LS.set("hy_sent",JSON.stringify(L))}
+function toast(t){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el)}el.textContent=t;el.className="show";clearTimeout(el._t);el._t=setTimeout(()=>el.className="",4500)}
 
 /* ---------- Navegación ---------- */
 const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario"};
