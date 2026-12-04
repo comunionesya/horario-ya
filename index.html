@@ -162,21 +162,22 @@ nav button.on{color:var(--ac)}
 <header class="hidden" id="hdr">
   <div class="hrow">
     <img class="logo" src="icon-192.png" alt="">
-    <div class="htt"><b id="htitle">Mis turnos</b><small id="hsub"></small></div>
+    <div class="htt"><b id="htitle">Horario del día</b><small id="hsub"></small></div>
     <button class="me" id="mebtn"></button>
   </div>
 </header>
 
 <main class="hidden" id="main">
   <div id="tip"></div>
-  <section id="v-mis"></section>
-  <section id="v-eq" class="hidden"></section>
+  <section id="v-mis" class="hidden"></section>
+  <section id="v-eq"></section>
   <section id="v-cal" class="hidden"></section>
 </main>
 
 <nav class="hidden" id="nav">
-  <button data-v="mis" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mis turnos</button>
-  <button data-v="eq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M15 15c2.5 0 4.6 1.5 5.5 4.5"/></svg>Equipo</button>
+  <button data-v="eq" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M15 15c2.5 0 4.6 1.5 5.5 4.5"/></svg>Horario</button>
+  <button data-v="mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mis turnos</button>
+
   <button data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mi calendario</button>
 </nav>
 
@@ -194,7 +195,7 @@ const nz=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").
 const KL={V:["Vacaciones","#5b9bd5"],R:["Rotativo","#ffc000"],S:["Libre semanal","#d9b3ff"],L:["Libre concedida","#ff9aa2"],M:["Libre al mediodía","#ff9aa2"],N:["Libre por la noche","#ff9aa2"]};
 const NC={r1:"#ff3333",r2:"#ffff00",r3:"#00ff00"};
 const lum=c=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c||"");if(!m)return 1;let x=m[1];if(x.length===3)x=x.split("").map(a=>a+a).join("");const n=parseInt(x,16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
-let D=null,ME=LS.get("hy_name")||"",VIEW="mis",EQD=null,EQMODE=LS.get("hy_eqmode")||"lista",CM=null,CSEL=null,SHOWPAST=false;
+let D=null,ME=LS.get("hy_name")||"",VIEW="eq",EQD=null,EQMODE=LS.get("hy_eqmode")||"lista",CM=null,CSEL=null,SHOWPAST=false;
 
 /* ---------- Datos cifrados ---------- */
 const ub=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -315,7 +316,7 @@ function vCal(){const el=$("#v-cal"),t=new Date(),tI=isoOf(t);if(!CM)CM=new Date
  $("#cg").onclick=e=>{const b=e.target.closest("button[data-d]");if(b){CSEL=CSEL===b.dataset.d?null:b.dataset.d;vCal()}}}
 
 /* ---------- Navegación ---------- */
-const TITLES={mis:"Mis turnos",eq:"Equipo",cal:"Mi calendario"};
+const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario"};
 function go(v){VIEW=v;["mis","eq","cal"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#htitle").textContent=TITLES[v];
  ({mis:vMis,eq:vEq,cal:vCal})[v]();window.scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
