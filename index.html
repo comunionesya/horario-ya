@@ -155,7 +155,7 @@ nav button.on{color:var(--ac)}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--bot));transform:translateX(-50%) translateY(20px);opacity:0;z-index:70;background:#0d5c2a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hsum{padding:14px 16px}.hnav{margin-bottom:6px}.hbig{font:700 40px Outfit,sans-serif;letter-spacing:-.02em}.hbig small{font:600 15px "DM Sans";color:var(--mu)}
 .hbar{height:10px;border-radius:6px;background:var(--hd);overflow:hidden;margin:8px 0 12px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#9b2c23,#e0703d);border-radius:6px}
-.hnav b{text-transform:none}.hper{display:block;text-transform:none;font:600 12px "DM Sans";color:var(--mu);text-align:center}.hkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hsub{display:block;font-size:12px;font-weight:700;color:#0d7a4a;margin-top:2px}.hwin{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hwin span{font-weight:700;font-size:14px}.hwin b{font:700 24px Outfit,sans-serif}.hlb{display:block;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 6px}.hkp>div{background:var(--hd);border-radius:12px;padding:8px 10px}.hkp small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.hkp b{display:block;font:700 18px Outfit,sans-serif;margin-top:2px}.hkp button{font-size:11.5px;font-weight:700;color:var(--ac);padding:2px 0}
+.hnav b{text-transform:none}.hper{display:block;text-transform:none;font:600 12px "DM Sans";color:var(--mu);text-align:center}.xadd{float:right;color:var(--ac);font-weight:700;font-size:12.5px;padding:0}.xam{font:700 17px Outfit,sans-serif;white-space:nowrap}.hkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hsub{display:block;font-size:12px;font-weight:700;color:#0d7a4a;margin-top:2px}.hwin{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hwin span{font-weight:700;font-size:14px}.hwin b{font:700 24px Outfit,sans-serif}.hlb{display:block;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 6px}.hkp>div{background:var(--hd);border-radius:12px;padding:8px 10px}.hkp small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.hkp b{display:block;font:700 18px Outfit,sans-serif;margin-top:2px}.hkp button{font-size:11.5px;font-weight:700;color:var(--ac);padding:2px 0}
 .hex{color:#0d7a4a}
 .hrw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--bd);background:var(--card)}
 .hrw.htd{background:color-mix(in srgb,var(--ac) 8%,var(--card))}.hrw.hfu{opacity:.6}
@@ -387,7 +387,7 @@ function mKey(dt){return dt.getFullYear()+"-"+p2(dt.getMonth()+1)}
 function pKey(dt){const x=dt.getDate()>=26?new Date(dt.getFullYear(),dt.getMonth()+1,1):dt;return mKey(x)}
 function pRange(pk){const [y,m]=pk.split("-").map(Number);return[new Date(y,m-2,26),new Date(y,m-1,25)]}
 const cap=x=>x[0].toUpperCase()+x.slice(1),fdm=d=>d.getDate()+" "+MNC[d.getMonth()].toLowerCase();
-function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),days=M.d||{};let h=0,e=0,n=0;for(const k in days){h+=dayHours(days[k]);e+=+(days[k].e||0);if(dayHours(days[k])>0)n++}const pr=+(M.price!=null?M.price:(o.price||0)),ex=tg?Math.max(0,h-tg):0;return{h,e,tg,n,ex,pr,exe:ex*pr,tot:ex*pr+e,left:tg?Math.max(0,tg-h):0}}
+function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),days=M.d||{};let h=0,n=0;for(const k in days){h+=dayHours(days[k]);if(dayHours(days[k])>0)n++}const e=xList(o,mk).reduce((a,x)=>a+(+x.a||0),0);const pr=+(M.price!=null?M.price:(o.price||0)),ex=tg?Math.max(0,h-tg):0;return{h,e,tg,n,ex,pr,exe:ex*pr,tot:ex*pr+e,left:tg?Math.max(0,tg-h):0}}
 function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
 function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
@@ -397,15 +397,15 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).s
   <div class="hkp"><div><small>Horas a hacer</small><b>${st.tg?fh(st.tg)+" h":"Sin poner"}</b><button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
    <div><small>Precio hora extra</small><b>${st.pr?feur(st.pr):"Sin poner"}</b><button id="htg2">✏️ ${st.pr?"Cambiar":"Poner"}</button></div>
    <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b>${st.ex>0&&st.pr?`<small class="hsub">= ${feur(st.exe)}</small>`:""}</div>
-   <div><small>Observaciones en €</small><b>${st.e?feur(st.e):"—"}</b></div></div>
+   <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
    <div class="hwin"><span>💶 Vas a ganar de extra</span><b>${feur(st.tot)}</b></div></div>`;
  // pending suggestions
  const sug=[];
  
- h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">HORAS APUNTADAS <span style="float:right;font-weight:600">toca un día para cambiarlo</span></div>`;let nrec=0;
+ const XL=xList(o,mk);h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b>${x.fx?`<small>📌 Fijo todos los meses</small>`:""}</span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras en este periodo.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS <span style="float:right;font-weight:600">toca un día para cambiarlo</span></div>`;let nrec=0;
  for(let dt=new Date(PS);dt<=PE;dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)){const iso=isoOf(dt),d=dt.getDate(),rec=(M.d||{})[iso],sc=null,fut=iso>tI;if(!rec)continue;nrec++;
   const hh=dayHours(rec);let mid="";
-  if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n||rec.e?`<small class="hob">📝 ${eh(rec.n||"")}${rec.e?` · <b>${feur(+rec.e)}</b>`:""}</small>`:""}`}
+  if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`}
   else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
   else mid=`<small class="hsg">—</small>`;
   h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${d}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
@@ -418,7 +418,7 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).s
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
  el.innerHTML=h;
  $("#hp").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
- $("#htg").onclick=()=>hTarget(mk);$("#htg2").onclick=()=>hTarget(mk,1);
+ $("#htg").onclick=()=>hTarget(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
  const ab=$("#hadd1");if(ab)ab.onclick=()=>hPick(PS,PE);
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}};
  const sb=$("#hsug");if(sb)sb.onclick=()=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};sug.forEach(iso=>{o2.m[mk].d[iso.slice(8)]={t:schedFor(iso)}});hPut(o2);vHor();toast("✅ "+sug.length+" día"+(sug.length>1?"s":"")+" apuntado"+(sug.length>1?"s":"")+". Revísalos por si saliste más tarde.")};
@@ -427,6 +427,21 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).s
 function hPick(PS,PE){const s=document.createElement("div");s.className="sheet";const t=new Date(),def=t<PS?PS:t>PE?PE:t;
  s.innerHTML=`<div><h3>¿Qué día quieres apuntar?</h3><input type="date" id="hpd" class="hin" min="${isoOf(PS)}" max="${isoOf(PE)}" value="${isoOf(def)}"><button class="it pri" id="hpo" style="text-align:center">Continuar</button><button class="it" id="hpc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v)}}}
+function xList(o,mk){const L=((o.m[mk]||{}).x||[]).map(x=>Object.assign({},x,{fx:0}));(o.fx||[]).forEach(f=>{if(f.from<=mk&&(!f.to||mk<=f.to))L.push(Object.assign({},f,{fx:1}))});return L}
+function prevK(mk){const [y,m]=mk.split("-").map(Number),d=new Date(y,m-2,1);return mKey(d)}
+function hX(mk,id){const o=hGet(),cur=id?xList(o,mk).find(x=>x.id===id):null,s=document.createElement("div");s.className="sheet";
+ s.innerHTML=`<div><h3>${cur?"Extra":"Añadir extra"}</h3><label class="hlb">Observación</label><input id="xn" class="hin" maxlength="80" placeholder="Observación" value="${eh(cur?cur.n:"")}">
+  <label class="hlb">Importe (€)</label><input id="xa" class="hin" inputmode="decimal" placeholder="€" value="${cur?String(cur.a).replace(".",","):""}">
+  <label class="hchk"><input type="checkbox" id="xf" ${cur&&cur.fx?"checked":""}> 📌 Fijo: sumarlo todos los meses</label>
+  <button class="it pri" id="xs" style="text-align:center">Guardar</button>${cur?`<button class="it" id="xd" style="text-align:center;color:#c62828">${cur.fx?"Quitar a partir de este mes":"Borrar"}</button>`:""}<button class="it" id="xc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);setTimeout(()=>{if(!cur)$("#xn").focus()},50);
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="xc"){s.remove();return}const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].x=o2.m[mk].x||[];o2.fx=o2.fx||[];
+  const rmFrom=()=>{if(!cur)return;if(cur.fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from>=mk)o2.fx=o2.fx.filter(x=>x!==f);else f.to=prevK(mk)}}else o2.m[mk].x=o2.m[mk].x.filter(x=>x.id!==cur.id)};
+  if(t.id==="xd"){rmFrom();hPut(o2);s.remove();vHor();toast(cur.fx?"📌 Extra fijo quitado desde este mes":"🗑️ Extra borrado");return}
+  if(t.id!=="xs")return;const n=($("#xn").value||"").trim(),a=parseFloat(($("#xa").value||"").replace(",",".")),fx=$("#xf").checked;if(!(a>0)){$("#xa").focus();return}
+  if(cur&&cur.fx&&fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from<mk&&(f.n!==n||+f.a!==a)){f.to=prevK(mk);o2.fx.push({id:Date.now().toString(36),n,a,from:mk})}else{f.n=n;f.a=a}}}
+  else{rmFrom();const it={id:cur&&!cur.fx&&!fx?cur.id:Date.now().toString(36),n,a};if(fx)o2.fx.push(Object.assign(it,{from:mk}));else o2.m[mk].x.push(it)}
+  hPut(o2);s.remove();vHor();toast("✅ Extra guardado"+(fx?" (fijo todos los meses)":""))}}
 function hTarget(mk,fp){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",cp=M.price!=null?M.price:(o.price||""),s=document.createElement("div");s.className="sheet";
  s.innerHTML=`<div><h3>🎯 Horas y precio</h3><p style="margin:0 0 12px;color:var(--mu)">Se guarda para los próximos meses; si un mes es distinto, lo cambias solo para ese mes.</p>
   <label class="hlb">Horas que debes hacer</label><input id="htv" class="hin" inputmode="decimal" placeholder="Horas" value="${cur}">
@@ -445,17 +460,16 @@ function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d|
    :`<input id="hhv" class="hin" inputmode="decimal" placeholder="Ej. 8,5" value="${rec&&rec.h&&!rec.t?String(rec.h).replace(".",","):""}">`}
    <div class="htot">Total del día: <b>${fh(tot)} h</b></div>
    <textarea id="hno" maxlength="300" placeholder="Observaciones">${eh(rec&&rec.n||"")}</textarea>
-   <input id="heu" class="hin" inputmode="decimal" placeholder="Importe extra en € (opcional)" value="${rec&&rec.e?String(rec.e).replace(".",","):""}">
    <button class="it pri" id="hsv" style="text-align:center">Guardar</button>${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">Borrar este día</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
  const keep=()=>{const n=$("#hno"),e=$("#heu");return{n:n?n.value:"",e:e?e.value:""}};
  draw();
- s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n;$("#heu").value=k.e});
+ s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n});
  s.addEventListener("input",e=>{if(e.target.id==="hhv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(parseFloat(e.target.value.replace(",","."))||0)+" h"}});
  s.onclick=e=>{const t=e.target;if(t===s||t.id==="hcx"){s.remove();return}const k=keep();
-  if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
-  if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
-  if(t.id==="hsc"){T=sc.map(x=>x.slice());draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
-  if(t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
+  if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;return}
+  if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;return}
+  if(t.id==="hsc"){T=sc.map(x=>x.slice());draw();$("#hno").value=k.n;return}
+  if(t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();$("#hno").value=k.n;return}
   if(t.id==="hdl"){const o2=hGet();if(o2.m[mk]&&o2.m[mk].d)delete o2.m[mk].d[dd];hPut(o2);s.remove();vHor();toast("🗑️ Día borrado");return}
   if(t.id==="hsv"){const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const e2=parseFloat(String(k.e).replace(",","."))||0,r={};
    if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=parseFloat(String(($("#hhv")||{}).value||"").replace(",","."));if(!(hv>=0)){$("#hhv").focus();return}r.h=hv}
