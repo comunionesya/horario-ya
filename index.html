@@ -170,6 +170,9 @@ nav button.on{color:var(--ac)}
 .sheet>div{max-height:88vh;overflow:auto}
 .loading{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mu);font-weight:700}
 .hhm{display:flex;align-items:center;gap:8px}.hhm .hin{flex:1;min-width:0;text-align:center}.hhm span{color:var(--mu);font-weight:600}
+.pwz{text-align:center}.pwz h3{margin:6px 0 6px}.pwz p{margin:0 0 12px;color:var(--mu);line-height:1.4}.pwi{font-size:46px;line-height:1;margin:8px 0 4px}.pws{animation:pwsp 1.2s linear infinite}@keyframes pwsp{to{transform:rotate(360deg)}}
+.pwb{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.pwb b{width:22px;height:2px;background:#dde2ec}.pwb span{width:28px;height:28px;border-radius:50%;background:#eef1f6;color:var(--mu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;position:relative}.pwb span i{color:var(--mu);position:absolute;top:31px;font-style:normal;font-size:10px;font-weight:600;white-space:nowrap}.pwb span.on{background:var(--ac);color:#fff}.pwb span.ok{background:#2e7d32;color:#fff}.pwb{padding-bottom:14px}
+.pwl{text-align:left;margin:0 0 14px;padding-left:22px;line-height:1.45}.pwl li{margin:0 0 8px}.pwk{display:inline-block;background:#eef1f6;border-radius:6px;padding:0 6px;font-weight:700}.pwn{font-size:13px}.pwz .it{text-align:center}
 </style>
 </head>
 <body>
@@ -265,7 +268,7 @@ function start(){$("#loading").classList.add("hidden");
  if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
- tip();pushCard();go(VIEW);hRestore().then(hCodeCheck)}
+ tip();pushCard();go(VIEW);hRestore().then(hCodeCheck);if(CFGA&&CFGA.form&&!LS.get("hy_push")&&!LS.get("hy_pushx")&&!LS.get("hy_wiz")&&(pushOK()||isIOS()||notChrome())){LS.set("hy_wiz","1");setTimeout(()=>{if(!$(".sheet"))pushWiz()},1800)}}
 
 function allNames(){const s=new Map();(D.names||[]).forEach(n=>s.set(nz(n),n));(D.days||[]).forEach(d=>d.tables.forEach(t=>t.rows.forEach(r=>{if(r.n&&r.n!=="???"&&!s.has(nz(r.n)))s.set(nz(r.n),r.n)})));return[...s.values()].sort((a,b)=>a.localeCompare(b,"es"))}
 function showPicker(){const p=$("#picker"),L=$("#plist"),q=$("#psearch");p.classList.remove("hidden");
@@ -502,28 +505,67 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 async function vapidKey(){const r=await fetch("vapid-public.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("los avisos aún no están listos");return(await r.text()).trim()}
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent),isSA=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-function pushCard(){const el=$("#pushc");if(!el)return;if(LS.get("hy_push")==="1"||LS.get("hy_pushx")==="1"||!CFGA||!CFGA.form||(pushOK()&&Notification.permission==="denied")){el.innerHTML="";return}
- if(!pushOK()&&!isIOS()){el.innerHTML="";return}
+function pushCard(){const el=$("#pushc");if(!el)return;if(LS.get("hy_push")==="1"||LS.get("hy_pushx")==="1"||!CFGA||!CFGA.form){el.innerHTML="";return}
+ if(!pushOK()&&!isIOS()&&!notChrome()){el.innerHTML="";return}
  el.innerHTML=`<div class="tip" style="background:#eef6ff;border-color:#b8d8ff;color:#123a6b"><div><b>🔔 ¿Te aviso cuando cambie el horario?</b>Te llegará una notificación al móvil cada vez que se publique.<div class="reqa" style="margin-top:8px"><button id="pcx">Ahora no</button><button id="pco" class="pri">Activar avisos</button></div></div></div>`;
- $("#pco").onclick=()=>pushEnable();$("#pcx").onclick=()=>{LS.set("hy_pushx","1");pushCard()}}
+ $("#pco").onclick=()=>pushWiz();$("#pcx").onclick=()=>{LS.set("hy_pushx","1");pushCard()}}
 const u8=b=>{const s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
 async function pushDiag(paso,m){try{let pq="?";try{pq=(await navigator.permissions.query({name:"notifications"})).state}catch(e){pq="err"}
  const d={paso,m,perm:(window.Notification&&Notification.permission)||"none",pq,sa:isSA(),ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),pm:"PushManager" in window,ua:navigator.userAgent,t:new Date().toISOString()};
  const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,"DIAG-"+ME);fd.append(e.c,"0000");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"DIAG");fd.append(e.m,JSON.stringify(d));
  fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()}).catch(()=>{})}catch(e){}}
-async function pushEnable(){if(!pushOK()){toast(isIOS()&&!isSA()?"📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono. Luego activa los avisos.":"Este móvil o navegador no admite avisos.");return}
- if(isIOS()&&!isSA()){toast("📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono.");return}
- const TO=(p,ms,msg)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(msg)),ms))]);let paso="permiso";
- try{toast("🔔 1/3 Pidiendo permiso…");let perm=Notification.permission;
-  let pto=false;if(perm!=="granted")perm=await TO(new Promise(res=>{const q=Notification.requestPermission(res);if(q&&q.then)q.then(res)}),10000,"PERM").catch(()=>{pto=true;return Notification.permission});
-  if(perm!=="granted"&&!pto){toast(perm==="denied"?"🚫 Los avisos están bloqueados para esta app. Actívalos en los ajustes del móvil (Notificaciones) y vuelve a probar.":"No has dado permiso para los avisos.");return}
-  paso="registro";toast("🔔 2/3 Registrando este móvil…");
-  const reg=await TO(navigator.serviceWorker.ready,8000,"la app no ha terminado de cargar: ciérrala del todo, ábrela y repite");
-  let sub=await reg.pushManager.getSubscription();if(!sub){const k=await TO(vapidKey(),8000,"no se pudo descargar la clave de avisos");try{sub=await TO(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k)}),20000,"el servicio de avisos del móvil no responde")}catch(y){if(pto||Notification.permission!=="granted")throw new Error("PERM");throw y}}
-  paso="guardar";toast("🔔 3/3 Guardando…");
-  const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"PUSH");fd.append(e.m,JSON.stringify(sub.toJSON()));
-  await TO(fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()}),15000,"sin conexión");
-  LS.set("hy_push","1");pushCard();toast("✅ Avisos activados. Te avisaré cuando cambie el horario.")}catch(x){const m=(x&&x.message)||String(x);pushDiag(paso,m);if(m==="PERM"&&/SamsungBrowser/i.test(navigator.userAgent))toast("🔕 Desde Samsung Internet los avisos no funcionan bien. Abre comunionesya.github.io/horario-ya en Chrome → ⋮ → Instalar app, y activa los avisos desde esa app. Tus horas se recuperan con «↩️ Recuperar mis horas».",20000);else if(m==="PERM")toast("🔕 Chrome no deja que la app pregunte. Abre Chrome → ⋮ → Configuración → Configuración de sitios → Notificaciones: pon «Permitir» en comunionesya.github.io (y quita «Usar mensajes silenciosos» si está). Luego vuelve a pulsar «Activar avisos».",20000);else toast("⚠️ No se pudieron activar ("+paso+"): "+m)}}
+/* --- Asistente de avisos: guía paso a paso --- */
+let BIP=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
+window.addEventListener("appinstalled",()=>{BIP=null;if($("#pwz"))pwDraw("installed")});
+const isAnd=()=>/android/i.test(navigator.userAgent);
+const notChrome=()=>isAnd()&&/SamsungBrowser|MiuiBrowser|HuaweiBrowser|Firefox|FxiOS|OPR|EdgA|YaBrowser|UCBrowser|HeyTapBrowser|VivoBrowser/i.test(navigator.userAgent);
+const PTO=(p,ms,msg)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(msg)),ms))]);
+function pushWiz(){const old=$("#pwz");if(old)old.remove();const s=document.createElement("div");s.className="sheet";s.id="pwz";document.body.appendChild(s);
+ s.onclick=e=>{if(e.target===s)s.remove()};pwDraw(pwState())}
+function pwState(){if(notChrome())return"chrome";if(isIOS()&&!isSA())return"ios";if(!pushOK())return"nosup";if(isAnd()&&!isSA()&&!LS.get("hy_noinst"))return"install";
+ if(Notification.permission==="denied")return"blocked";return"permit"}
+function pwDraw(st,extra){const s=$("#pwz");if(!s)return;const url="comunionesya.github.io/horario-ya";
+ const steps=["Instalar","Permitir","Listo"],cur={chrome:0,ios:0,install:0,installed:0,permit:1,blocked:1,quiet:1,working:1,pserr:1,done:2,nosup:0}[st]||0;
+ const bar=`<div class="pwb">${steps.map((t,i)=>`<span class="${i<cur?"ok":i===cur?"on":""}">${i<cur?"✓":i+1}<i>${t}</i></span>`).join("<b></b>")}</div>`;
+ const L=a=>`<ol class="pwl">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+ const close=`<button class="it" data-w="x" style="background:none;text-align:center;color:var(--mu)">Ahora no</button>`;
+ const V={
+  chrome:`<div class="pwi">🌐</div><h3>Ábrela en Chrome</h3><p>Desde este navegador los avisos no funcionan. Pulsa el botón y se abrirá la app en <b>Chrome</b>.</p><button class="it pri" data-w="chrome">Abrir en Chrome</button><p class="pwn">Después instálala desde Chrome. Si ya tenías horas apuntadas aquí, en la app nueva pulsa «↩️ Recuperar mis horas».</p>${close}`,
+  ios:`<div class="pwi">📲</div><h3>Ponla en tu pantalla de inicio</h3><p>En iPhone los avisos solo funcionan desde el icono de la app.</p>${L(["Pulsa el botón <b>Compartir</b> <span class='pwk'>⬆︎</span> de Safari (abajo).","Elige <b>«Añadir a pantalla de inicio»</b>.","Abre la app desde el icono nuevo y vuelve a entrar aquí."])}${close}`,
+  install:`<div class="pwi">📲</div><h3>Instala la app</h3><p>Así la tienes como una app más, con su icono, y los avisos funcionan mejor.</p>${BIP?`<button class="it pri" data-w="bip">Instalar app</button>`:L(["Pulsa el menú <span class='pwk'>⋮</span> de Chrome (arriba a la derecha).","Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.","Abre la app desde el icono nuevo."])}<button class="it" data-w="skip" style="background:none;text-align:center;color:var(--mu)">Seguir sin instalar</button>`,
+  installed:`<div class="pwi">✅</div><h3>¡App instalada!</h3><p>Ahora <b>ábrela desde el icono</b> de tu pantalla de inicio. Allí te saldrá el siguiente paso.</p>${close}`,
+  permit:`<div class="pwi">🔔</div><h3>Permite los avisos</h3><p>Pulsa el botón y, cuando el móvil pregunte, elige <b>«Permitir»</b>.</p><button class="it pri" data-w="perm">Permitir avisos</button>${close}`,
+  working:`<div class="pwi pws">⏳</div><h3>${extra||"Activando…"}</h3><p>Un momento, no cierres la app.</p>`,
+  quiet:`<div class="pwi">🔕</div><h3>El móvil no ha preguntado</h3><p>Chrome tiene las preguntas silenciadas. Dale permiso tú:</p>${isSA()?L(["Mantén pulsado el <b>icono de la app</b> → <b>ⓘ Información</b> → <b>Notificaciones</b> → actívalas.","Vuelve aquí y pulsa <b>Comprobar</b>."]):""}${L([(isSA()?"Si sigue sin ir: a":"A")+"bre <b>Chrome</b> → <span class='pwk'>⋮</span> → <b>Configuración</b> → <b>Configuración de sitios</b> → <b>Notificaciones</b>.","Quita <b>«Usar mensajes silenciosos»</b> y pon <b>Permitir</b> en <b>"+url+"</b>.","Vuelve aquí y pulsa <b>Comprobar</b>."])}<button class="it pri" data-w="perm">Comprobar</button>${close}`,
+  blocked:`<div class="pwi">🚫</div><h3>Los avisos están bloqueados</h3><p>Alguna vez se pulsó «Bloquear». Hay que quitarlo a mano:</p>${isIOS()?L(["Abre <b>Ajustes</b> del iPhone → <b>Notificaciones</b>.","Busca <b>Horario Ya</b> y activa <b>Permitir notificaciones</b>.","Vuelve aquí y pulsa <b>Comprobar</b>."]):L([isSA()?"Mantén pulsado el <b>icono de la app</b> → <b>ⓘ Información</b> → <b>Notificaciones</b> → actívalas.":"Toca el <b>candado</b> 🔒 junto a la dirección → <b>Permisos</b> → <b>Notificaciones</b> → <b>Permitir</b>.","Si no funciona: Chrome → <span class='pwk'>⋮</span> → <b>Configuración</b> → <b>Configuración de sitios</b> → <b>Notificaciones</b> → <b>"+url+"</b> → <b>Permitir</b>.","Vuelve aquí y pulsa <b>Comprobar</b>."])}<button class="it pri" data-w="perm">Comprobar</button>${close}`,
+  pserr:`<div class="pwi">📡</div><h3>El servicio de avisos de Google no responde</h3><p>El permiso está bien, pero este móvil no consigue conectar con Google para recibir avisos. Suele arreglarse así:</p>${L(["Actualiza <b>Chrome</b> y <b>Servicios de Google Play</b> en la Play Store.","Ajustes del móvil → Aplicaciones → <b>Chrome</b> → <b>Datos móviles / Batería</b>: permite <b>datos en segundo plano</b> y quita la restricción de batería.","Comprueba que tienes internet y <b>reinicia el móvil</b>.","Pulsa <b>Reintentar</b>."])}<p class="pwn">Si el móvil no tiene servicios de Google (algunos Huawei/Honor), los avisos no pueden llegar; el horario se ve igual entrando en la app.</p><button class="it pri" data-w="perm">Reintentar</button>${close}`,
+  done:`<div class="pwi">✅</div><h3>¡Avisos activados!</h3><p>Te llegará una notificación cuando se publique el horario o te respondan una solicitud. Ahora te mando una de prueba.</p><button class="it pri" data-w="x">Perfecto</button>`,
+  nosup:`<div class="pwi">😕</div><h3>Este móvil no admite avisos</h3><p>Puedes seguir usando la app con normalidad; solo que no te llegarán notificaciones.</p>${close}`};
+ s.innerHTML=`<div class="pwz">${bar}${V[st]||V.permit}${extra&&st!=="working"?`<p class="pwn">${eh(extra)}</p>`:""}</div>`;
+ s.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>pwAct(b.dataset.w))}
+async function pwAct(a){const s=$("#pwz");
+ if(a==="x"){s&&s.remove();pushCard();return}
+ if(a==="skip"){LS.set("hy_noinst","1");pwDraw(pwState());return}
+ if(a==="chrome"){location.href="intent://comunionesya.github.io/horario-ya/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome")+";end";return}
+ if(a==="bip"){if(!BIP)return pwDraw("install");BIP.prompt();try{const c=await BIP.userChoice;BIP=null;if(c&&c.outcome==="accepted")pwDraw("installed");else pwDraw("install")}catch(e){pwDraw("install")}return}
+ if(a==="perm"){let perm=Notification.permission,quiet=false;
+  if(perm!=="granted"){const p=new Promise(res=>{const q=Notification.requestPermission(res);if(q&&q.then)q.then(res)});pwDraw("working","Esperando tu permiso…");
+   perm=await PTO(p,12000,"T").catch(()=>{quiet=true;return Notification.permission})}
+  if(perm==="denied"){pushDiag("permiso","denied");return pwDraw("blocked")}
+  if(perm!=="granted"){if(!quiet)return pwDraw("permit","No has pulsado «Permitir». Vuelve a intentarlo.");}
+  pwDraw("working","Registrando este móvil…");
+  try{await pushSubscribe(quiet);pwDraw("done");try{const r=await navigator.serviceWorker.ready;r.showNotification("Horario Ya",{body:"✅ Así te llegarán los avisos del horario.",icon:"icon-192.png",badge:"badge.png",tag:"prueba"})}catch(e){}}
+  catch(x){const m=(x&&x.message)||String(x);pushDiag("registro",m);if(m==="PERM")return pwDraw("quiet");if(/push service|AbortError|registration failed/i.test(m))return pwDraw("pserr");pwDraw("pserr","Detalle: "+m)}}}
+async function pushSubscribe(quiet){const reg=await PTO(navigator.serviceWorker.ready,10000,"la app no ha terminado de cargar: ciérrala del todo y ábrela otra vez");
+ const k=await PTO(vapidKey(),10000,"no se pudo descargar la clave de avisos");let sub=await reg.pushManager.getSubscription(),last=null;
+ if(sub){const ak=sub.options&&sub.options.applicationServerKey;if(ak){const a=new Uint8Array(ak),b=u8(k);if(a.length!==b.length||a.some((v,i)=>v!==b[i])){try{await sub.unsubscribe()}catch(e){}sub=null}}}
+ for(let i=0;!sub&&i<3;i++){try{sub=await PTO(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k)}),20000,"el servicio de avisos del móvil no responde")}
+  catch(y){last=y;if(quiet&&Notification.permission!=="granted")throw new Error("PERM");try{const o=await reg.pushManager.getSubscription();if(o)await o.unsubscribe()}catch(e){}await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+ if(!sub)throw last||new Error("push service error");
+ const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"PUSH");fd.append(e.m,JSON.stringify(sub.toJSON()));
+ await PTO(fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()}),15000,"sin conexión");
+ LS.set("hy_push","1")}
+function pushEnable(){pushWiz()}
 
 /* ---------- Navegación ---------- */
 const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario",hor:"Mis horas"};
