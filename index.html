@@ -169,6 +169,7 @@ nav button.on{color:var(--ac)}
 .hchk{display:flex;gap:8px;align-items:center;margin:-2px 0 12px;font-size:14px}
 .sheet>div{max-height:88vh;overflow:auto}
 .loading{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mu);font-weight:700}
+.hhm{display:flex;align-items:center;gap:8px}.hhm .hin{flex:1;min-width:0;text-align:center}.hhm span{color:var(--mu);font-weight:600}
 </style>
 </head>
 <body>
@@ -378,7 +379,8 @@ let HM=null,HDIRTY=false,HBT=null;const HMIN="2026-12";
 function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}if(!o||!o.m)return{v:2,ts:0,target:0,m:{}};
  if(o.v!==2){const n={v:2,ts:o.ts,target:o.target,m:{}};for(const mk in o.m){const M=o.m[mk];for(const dd in (M.d||{})){const iso=mk+"-"+dd,pk=pKey(pD(iso));n.m[pk]=n.m[pk]||{d:{}};if(M.target&&!n.m[pk].target)n.m[pk].target=M.target;n.m[pk].d[iso]=M.d[dd]}if(M.target&&!n.m[mk]){n.m[mk]={d:{},target:M.target}}}o=n;LS.set(HK(),JSON.stringify(o))}return o}
 function hPut(o){o.ts=Date.now();LS.set(HK(),JSON.stringify(o));HDIRTY=true;LS.set(HK()+"_d","1");clearTimeout(HBT);HBT=setTimeout(()=>hBackup(),45000)}
-const fh=x=>{x=Math.round(x*100)/100;return(Number.isInteger(x)?String(x):x.toFixed(2).replace(/0$/,"")).replace(".",",")};
+const fh=x=>{const neg=x<0;let m=Math.round(Math.abs(x)*60),h=Math.floor(m/60);m%=60;return(neg?"-":"")+h+(m?":"+String(m).padStart(2,"0"):"")};
+const hmv=()=>{const a=$("#hhv"),b=$("#hmv");if(!a)return NaN;const H=a.value.trim(),M=b?b.value.trim():"";if(H===""&&M==="")return NaN;const h=parseInt(H||"0",10),m=parseInt(M||"0",10);if(isNaN(h)||isNaN(m)||h<0||m<0||m>59)return NaN;return h+m/60};
 const feur=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
 const tsp=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||"");return m?+m[1]+(+m[2])/60:null};
 const tfm=x=>{x=((x%24)+24)%24;return p2(Math.floor(x))+":"+p2(Math.round((x%1)*60)%60)};
@@ -461,18 +463,18 @@ function hTarget(mk,fp){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",
 function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
  let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t";
  const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
- const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):parseFloat(String(($("#hhv")||{}).value||(rec&&rec.h)||"").replace(",","."))||0;
+ const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):($("#hhv")?(hmv()||0):((rec&&rec.h)||0));
   s.innerHTML=`<div><h3>${DL[dt.getDay()][0].toUpperCase()+DL[dt.getDay()].slice(1)} ${dt.getDate()} de ${MN[dt.getMonth()]}</h3>
    <div class="seg"><button data-md="t" class="${mode==="t"?"on":""}">Entrada y salida</button><button data-md="h" class="${mode==="h"?"on":""}">Total de horas</button></div>
    ${mode==="t"?`<div id="htr">${T.map(([a,b],i)=>`<div class="htr"><input type="time" data-i="${i}" data-k="0" value="${tfm(a)}"><span>a</span><input type="time" data-i="${i}" data-k="1" value="${tfm(b)}"><button data-rm="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div><button class="hadd" id="hadd">+ Añadir otro tramo (p. ej. la noche)</button>${sc?`<button class="hadd" id="hsc">↺ Poner lo del horario (${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")})</button>`:""}`
-   :`<input id="hhv" class="hin" inputmode="decimal" placeholder="Ej. 8,5" value="${rec&&rec.h&&!rec.t?String(rec.h).replace(".",","):""}">`}
+   :(()=>{const hv=rec&&rec.h&&!rec.t?Math.round(rec.h*60):null;return`<div class="hhm"><input id="hhv" class="hin" inputmode="numeric" placeholder="Horas" value="${hv!==null?Math.floor(hv/60):""}"><span>h</span><input id="hmv" class="hin" inputmode="numeric" maxlength="2" placeholder="Min" value="${hv!==null&&hv%60?hv%60:""}"><span>min</span></div>`})()}
    <div class="htot">Total del día: <b>${fh(tot)} h</b></div>
    <textarea id="hno" maxlength="300" placeholder="Observaciones">${eh(rec&&rec.n||"")}</textarea>
    <button class="it pri" id="hsv" style="text-align:center">Guardar</button>${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">Borrar este día</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
  const keep=()=>{const n=$("#hno"),e=$("#heu");return{n:n?n.value:"",e:e?e.value:""}};
  draw();
  s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n});
- s.addEventListener("input",e=>{if(e.target.id==="hhv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(parseFloat(e.target.value.replace(",","."))||0)+" h"}});
+ s.addEventListener("input",e=>{if(e.target.id==="hhv"||e.target.id==="hmv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(hmv()||0)+" h"}});
  s.onclick=e=>{const t=e.target;if(t===s||t.id==="hcx"){s.remove();return}const k=keep();
   if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;return}
   if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;return}
@@ -480,7 +482,7 @@ function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d|
   if(t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();$("#hno").value=k.n;return}
   if(t.id==="hdl"){const o2=hGet();if(o2.m[mk]&&o2.m[mk].d)delete o2.m[mk].d[dd];hPut(o2);s.remove();vHor();toast("🗑️ Día borrado");return}
   if(t.id==="hsv"){const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const e2=parseFloat(String(k.e).replace(",","."))||0,r={};
-   if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=parseFloat(String(($("#hhv")||{}).value||"").replace(",","."));if(!(hv>=0)){$("#hhv").focus();return}r.h=hv}
+   if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=hmv();if(!(hv>=0)){toast("Pon las horas y los minutos (de 0 a 59)");$("#hhv").focus();return}r.h=Math.round(hv*10000)/10000}
    if(k.n.trim())r.n=k.n.trim();if(e2)r.e=e2;o2.m[mk].d[dd]=r;hPut(o2);s.remove();vHor();toast("✅ Guardado: "+fh(dayHours(r))+" h")}}}
 /* copia cifrada */
 async function hKey(code,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
