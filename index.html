@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(115deg,#3d0f0
 main{padding:16px 14px calc(96px + var(--bot));max-width:760px;margin:0 auto}
 /* Navegación inferior */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:8px 6px calc(8px + var(--bot))}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--mu);padding:6px 0;border-radius:12px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mu);padding:6px 0;border-radius:12px}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--ac)}
 /* Tarjetas */
@@ -153,6 +153,21 @@ nav button.on{color:var(--ac)}
 .sheet textarea{width:100%;min-height:80px;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:10px;box-sizing:border-box}
 .sheet button.it.pri{background:var(--ac);color:#fff}.rqerr{color:#c00;font-weight:600;min-height:18px;margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--bot));transform:translateX(-50%) translateY(20px);opacity:0;z-index:70;background:#0d5c2a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hsum{padding:14px 16px}.hnav{margin-bottom:6px}.hbig{font:700 40px Outfit,sans-serif;letter-spacing:-.02em}.hbig small{font:600 15px "DM Sans";color:var(--mu)}
+.hbar{height:10px;border-radius:6px;background:var(--hd);overflow:hidden;margin:8px 0 12px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#9b2c23,#e0703d);border-radius:6px}
+.hkp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.hkp>div{background:var(--hd);border-radius:12px;padding:8px 10px}.hkp small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.hkp b{display:block;font:700 18px Outfit,sans-serif;margin-top:2px}.hkp button{font-size:11.5px;font-weight:700;color:var(--ac);padding:2px 0}
+.hex{color:#0d7a4a}
+.hrw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--bd);background:var(--card)}
+.hrw.htd{background:color-mix(in srgb,var(--ac) 8%,var(--card))}.hrw.hfu{opacity:.6}
+.hdd{width:42px;flex:none;text-align:center}.hdd small{display:block;font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase}.hdd b{font:700 20px Outfit,sans-serif}
+.hmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.hmid small{font-size:12.5px;color:var(--mu)}.hv{font:700 17px Outfit,sans-serif}.hsg{font-style:italic}.hob{color:#5a3b00!important}
+.hgo{color:var(--mu);font-size:20px}
+.hin{width:100%;border:1px solid var(--bd);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;margin-bottom:10px;box-sizing:border-box;background:var(--card);color:var(--fg)}
+.htr{display:flex;align-items:center;gap:8px;margin-bottom:8px}.htr input{flex:1;border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;font-size:17px;background:var(--card);color:var(--fg)}.htr button{width:38px;height:38px;border-radius:10px;background:var(--hd)}
+.hadd{display:block;width:100%;text-align:left;padding:8px 2px;color:var(--ac);font-weight:700;font-size:14px}
+.htot{margin:8px 0 10px;font-size:15px}.htot b{font:700 20px Outfit,sans-serif}
+.hchk{display:flex;gap:8px;align-items:center;margin:-2px 0 12px;font-size:14px}
+.sheet>div{max-height:88vh;overflow:auto}
 .loading{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mu);font-weight:700}
 </style>
 </head>
@@ -185,12 +200,14 @@ nav button.on{color:var(--ac)}
   <section id="v-mis" class="hidden"></section>
   <section id="v-eq"></section>
   <section id="v-cal" class="hidden"></section>
+  <section id="v-hor" class="hidden"></section>
 </main>
 
 <nav class="hidden" id="nav">
   <button data-v="eq" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M15 15c2.5 0 4.6 1.5 5.5 4.5"/></svg>Horario</button>
   <button data-v="mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mis turnos</button>
 
+  <button data-v="hor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Mis horas</button>
   <button data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mi calendario</button>
 </nav>
 
@@ -219,7 +236,7 @@ async function decrypt(raw,code){const enc=new TextEncoder(),m=raw.meta;if(m.v==
  const kk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(m.salt),iterations:m.it||150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
  for(const s of raw.slots){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(s.i)},kk,ub(s.c))))}catch(e){continue}
   const dk=await crypto.subtle.importKey("raw",ub(o.k),"AES-GCM",false,["decrypt"]);let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m.iv)},dk,ub(raw.ct)));if(m.z)pt=await gunz(pt);
-  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;d.myp=o.p||[];d.myr=o.r||[];return d}
+  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;d.myp=o.p||[];d.myr=o.r||[];d.myh=o.h||null;return d}
  throw new Error("code")}
  const pin=code;
  const km=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
@@ -247,7 +264,7 @@ function start(){$("#loading").classList.add("hidden");
  if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
- tip();go(VIEW)}
+ tip();go(VIEW);hRestore()}
 
 function allNames(){const s=new Map();(D.names||[]).forEach(n=>s.set(nz(n),n));(D.days||[]).forEach(d=>d.tables.forEach(t=>t.rows.forEach(r=>{if(r.n&&r.n!=="???"&&!s.has(nz(r.n)))s.set(nz(r.n),r.n)})));return[...s.values()].sort((a,b)=>a.localeCompare(b,"es"))}
 function showPicker(){const p=$("#picker"),L=$("#plist"),q=$("#psearch");p.classList.remove("hidden");
@@ -355,10 +372,98 @@ async function sendReq(f,t,fr,m){const c=CFGA,e=c.e||{},fd=new URLSearchParams()
  let L=[];try{L=JSON.parse(LS.get("hy_sent")||"[]")}catch(x){}L.push({f,t,fr,m,at:Date.now()});LS.set("hy_sent",JSON.stringify(L))}
 function toast(t){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el)}el.textContent=t;el.className="show";clearTimeout(el._t);el._t=setTimeout(()=>el.className="",4500)}
 
+/* ---------- Mis horas ---------- */
+const HK=()=>"hy_hours_"+nz(ME),MNC=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+let HM=null,HDIRTY=false,HBT=null;
+function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}return o&&o.m?o:{v:1,ts:0,target:0,m:{}}}
+function hPut(o){o.ts=Date.now();LS.set(HK(),JSON.stringify(o));HDIRTY=true;LS.set(HK()+"_d","1");clearTimeout(HBT);HBT=setTimeout(()=>hBackup(),45000)}
+const fh=x=>{x=Math.round(x*100)/100;return(Number.isInteger(x)?String(x):x.toFixed(2).replace(/0$/,"")).replace(".",",")};
+const feur=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
+const tsp=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||"");return m?+m[1]+(+m[2])/60:null};
+const tfm=x=>{x=((x%24)+24)%24;return p2(Math.floor(x))+":"+p2(Math.round((x%1)*60)%60)};
+function dayHours(d){if(!d)return 0;if(d.t&&d.t.length)return d.t.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0);return+d.h||0}
+function mKey(dt){return dt.getFullYear()+"-"+p2(dt.getMonth()+1)}
+function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),days=M.d||{};let h=0,e=0,n=0;for(const k in days){h+=dayHours(days[k]);e+=+(days[k].e||0);if(dayHours(days[k])>0)n++}return{h,e,tg,n,ex:tg?Math.max(0,h-tg):0,left:tg?Math.max(0,tg-h):0}}
+function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
+function vHor(){const el=$("#v-hor"),now=new Date();if(!HM)HM=new Date(now.getFullYear(),now.getMonth(),1);const o=hGet(),mk=mKey(HM),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
+ const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
+ let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp">‹</button><b>${MN[HM.getMonth()]} ${HM.getFullYear()}</b><button id="hn">›</button></div>
+  <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fh(st.tg)} h`:""}</small></div>
+  ${st.tg?`<div class="hbar"><i style="width:${pct}%"></i></div>`:""}
+  <div class="hkp"><div><small>Objetivo del mes</small><b>${st.tg?fh(st.tg)+" h":"Sin poner"}</b><button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
+   <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b></div>
+   <div><small>Extras en €</small><b>${st.e?feur(st.e):"—"}</b></div></div></div>`;
+ // pending suggestions
+ const sug=[];const nd=new Date(HM.getFullYear(),HM.getMonth()+1,0).getDate();
+ for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d);if(iso>tI)break;if(M.d&&M.d[p2(d)])continue;const sc=schedFor(iso);if(sc)sug.push(iso)}
+ if(sug.length)h+=`<button class="reqb" id="hsug">⚡ Apuntar ${sug.length} día${sug.length>1?"s":""} según el horario</button>`;
+ h+=`<div class="card"><div class="tsec">DÍAS DEL MES <span style="float:right;font-weight:600">toca un día para apuntar</span></div>`;
+ for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d),dt=pD(iso),rec=(M.d||{})[p2(d)],sc=schedFor(iso),fut=iso>tI;if(fut&&!sc&&!rec)continue;
+  const hh=dayHours(rec);let mid="";
+  if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n||rec.e?`<small class="hob">📝 ${eh(rec.n||"")}${rec.e?` · <b>${feur(+rec.e)}</b>`:""}</small>`:""}`}
+  else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
+  else mid=`<small class="hsg">—</small>`;
+  h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${d}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
+ h+=`</div>`;
+ // history
+ const ks=Object.keys(o.m).filter(k=>Object.keys(o.m[k].d||{}).length).sort().reverse();let tex=0,teu=0;ks.forEach(k=>{const s2=monthStats(o,k);tex+=s2.ex;teu+=s2.e});
+ if(ks.length){h+=`<div class="card"><div class="tsec">HISTÓRICO <span style="float:right;font-weight:600">extra total: ${fh(tex)} h${teu?" · "+feur(teu):""}</span></div>${ks.map(k=>{const s2=monthStats(o,k),[yy,mm]=k.split("-");return`<button class="hrw" data-m="${k}"><span class="hdd"><small>${yy}</small><b style="font-size:16px">${MNC[+mm-1]}</b></span><span class="hmid"><b class="hv">${fh(s2.h)} h${s2.tg?` / ${fh(s2.tg)}`:""}</b><small>${s2.ex>0?`<b class="hex">+${fh(s2.ex)} h extra</b>`:s2.tg?`${k===mKey(new Date())?"faltan":"faltaron"} ${fh(s2.left)} h`:""}${s2.e?" · "+feur(s2.e):""} · ${s2.n} días</small></span><span class="hgo">›</span></button>`}).join("")}</div>`}
+ h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
+ el.innerHTML=h;
+ $("#hp").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
+ $("#htg").onclick=()=>hTarget(mk);
+ const sb=$("#hsug");if(sb)sb.onclick=()=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};sug.forEach(iso=>{o2.m[mk].d[iso.slice(8)]={t:schedFor(iso)}});hPut(o2);vHor();toast("✅ "+sug.length+" día"+(sug.length>1?"s":"")+" apuntado"+(sug.length>1?"s":"")+". Revísalos por si saliste más tarde.")};
+ el.querySelectorAll(".hrw[data-d]").forEach(b=>b.onclick=()=>hEdit(b.dataset.d));
+ el.querySelectorAll(".hrw[data-m]").forEach(b=>b.onclick=()=>{const [yy,mm]=b.dataset.m.split("-");HM=new Date(+yy,+mm-1,1);vHor();window.scrollTo(0,0)})}
+function hTarget(mk){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",s=document.createElement("div");s.className="sheet";
+ s.innerHTML=`<div><h3>🎯 Horas que debes hacer</h3><p style="margin:0 0 12px;color:var(--mu)">Por ejemplo 182. Se guarda para los próximos meses; si un mes es distinto, lo cambias solo para ese mes.</p>
+  <input id="htv" class="hin" inputmode="decimal" placeholder="182" value="${cur}"><label class="hchk"><input type="checkbox" id="htall" checked> Usar también para los meses siguientes</label>
+  <button class="it pri" id="hts" style="text-align:center">Guardar</button><button class="it" id="htc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);setTimeout(()=>$("#htv").focus(),50);
+ s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const v=parseFloat(($("#htv").value||"").replace(",","."));if(!(v>0)){$("#htv").focus();return}
+  const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].target=v;if($("#htall").checked)o2.target=v;hPut(o2);s.remove();vHor();toast("🎯 Objetivo guardado: "+fh(v)+" h")}}
+function hEdit(iso){const o=hGet(),mk=iso.slice(0,7),dd=iso.slice(8),rec=((o.m[mk]||{}).d||{})[dd]||null,sc=schedFor(iso),dt=pD(iso);
+ let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t";
+ const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
+ const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):parseFloat(String(($("#hhv")||{}).value||(rec&&rec.h)||"").replace(",","."))||0;
+  s.innerHTML=`<div><h3>${DL[dt.getDay()][0].toUpperCase()+DL[dt.getDay()].slice(1)} ${dt.getDate()} de ${MN[dt.getMonth()]}</h3>
+   <div class="seg"><button data-md="t" class="${mode==="t"?"on":""}">Entrada y salida</button><button data-md="h" class="${mode==="h"?"on":""}">Total de horas</button></div>
+   ${mode==="t"?`<div id="htr">${T.map(([a,b],i)=>`<div class="htr"><input type="time" data-i="${i}" data-k="0" value="${tfm(a)}"><span>a</span><input type="time" data-i="${i}" data-k="1" value="${tfm(b)}"><button data-rm="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div><button class="hadd" id="hadd">+ Añadir otro tramo (p. ej. la noche)</button>${sc?`<button class="hadd" id="hsc">↺ Poner lo del horario (${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")})</button>`:""}`
+   :`<input id="hhv" class="hin" inputmode="decimal" placeholder="Ej. 8,5" value="${rec&&rec.h&&!rec.t?String(rec.h).replace(".",","):""}">`}
+   <div class="htot">Total del día: <b>${fh(tot)} h</b></div>
+   <textarea id="hno" maxlength="300" placeholder="Observaciones (ej. me quedo el teléfono el fin de semana)">${eh(rec&&rec.n||"")}</textarea>
+   <input id="heu" class="hin" inputmode="decimal" placeholder="Importe extra en € (opcional, ej. 50)" value="${rec&&rec.e?String(rec.e).replace(".",","):""}">
+   <button class="it pri" id="hsv" style="text-align:center">Guardar</button>${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">Borrar este día</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
+ const keep=()=>{const n=$("#hno"),e=$("#heu");return{n:n?n.value:"",e:e?e.value:""}};
+ draw();
+ s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n;$("#heu").value=k.e});
+ s.addEventListener("input",e=>{if(e.target.id==="hhv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(parseFloat(e.target.value.replace(",","."))||0)+" h"}});
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="hcx"){s.remove();return}const k=keep();
+  if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
+  if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
+  if(t.id==="hsc"){T=sc.map(x=>x.slice());draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
+  if(t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();$("#hno").value=k.n;$("#heu").value=k.e;return}
+  if(t.id==="hdl"){const o2=hGet();if(o2.m[mk]&&o2.m[mk].d)delete o2.m[mk].d[dd];hPut(o2);s.remove();vHor();toast("🗑️ Día borrado");return}
+  if(t.id==="hsv"){const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const e2=parseFloat(String(k.e).replace(",","."))||0,r={};
+   if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=parseFloat(String(($("#hhv")||{}).value||"").replace(",","."));if(!(hv>=0)){$("#hhv").focus();return}r.h=hv}
+   if(k.n.trim())r.n=k.n.trim();if(e2)r.e=e2;o2.m[mk].d[dd]=r;hPut(o2);s.remove();vHor();toast("✅ Guardado: "+fh(dayHours(r))+" h")}}}
+/* copia cifrada */
+async function hKey(code,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function hBackup(){if(!CFGA||!CFGA.form||!ME||LS.get(HK()+"_d")!=="1")return;const code=LS.get("hy_code");if(!code)return;try{
+ const o=hGet(),k=await hKey(code,"hy-horas|"+nz(ME)),iv=crypto.getRandomValues(new Uint8Array(12));let data=new TextEncoder().encode(JSON.stringify(o));
+ try{data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer())}catch(e){}
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,data)),blob="h1."+o.ts+"."+b64e(iv)+"."+b64e(ct),e=CFGA.e,fd=new URLSearchParams();
+ fd.append(e.n,ME);fd.append(e.c,code);fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"HORAS");fd.append(e.m,blob);
+ await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});LS.set(HK()+"_d","0")}catch(e){}}
+async function hRestore(){const b=D&&D.myh;if(!b||typeof b!=="string"||!b.startsWith("h1."))return;const q=b.split("."),ts=+q[1],cur=hGet();if(cur.ts>=ts)return;const code=LS.get("hy_code");if(!code)return;
+ try{const k=await hKey(code,"hy-horas|"+nz(ME));let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(q[2])},k,ub(q[3])));try{pt=await gunz(pt)}catch(e){}const o=JSON.parse(new TextDecoder().decode(pt));if(o&&o.m){o.ts=ts;LS.set(HK(),JSON.stringify(o));if(VIEW==="hor")vHor()}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hBackup()});
+
 /* ---------- Navegación ---------- */
-const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario"};
-function go(v){VIEW=v;["mis","eq","cal"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#htitle").textContent=TITLES[v];
- ({mis:vMis,eq:vEq,cal:vCal})[v]();window.scrollTo(0,0)}
+const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario",hor:"Mis horas"};
+function go(v){VIEW=v;["mis","eq","cal","hor"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#htitle").textContent=TITLES[v];
+ ({mis:vMis,eq:vEq,cal:vCal,hor:vHor})[v]();window.scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
 $("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div><h3>${eh(ME)}</h3>${D&&D.me?"":`<button class="it" data-a="name">👤 Cambiar de nombre</button>`}<button class="it" data-a="reload">🔄 Actualizar horario</button><button class="it" data-a="out">🔒 Cerrar sesión en este móvil</button><button class="it" data-a="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-a]");if(e.target===s||b&&b.dataset.a==="x"){s.remove();return}if(!b)return;s.remove();const a=b.dataset.a;
