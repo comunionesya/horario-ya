@@ -507,8 +507,8 @@ function pushCard(){const el=$("#pushc");if(!el)return;if(LS.get("hy_push")==="1
 const u8=b=>{const s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
 async function pushEnable(){if(!pushOK()){toast(isIOS()&&!isSA()?"📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono. Luego activa los avisos.":"Este móvil no admite avisos.");return}
  if(isIOS()&&!isSA()){toast("📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono.");return}
- try{const perm=await Notification.requestPermission();if(perm!=="granted"){toast("No has dado permiso para los avisos. Puedes activarlo en los ajustes del móvil.");return}
-  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await vapidKey())});
+ toast("🔔 Activando avisos…");try{const perm=await Notification.requestPermission();if(perm!=="granted"){toast("No has dado permiso para los avisos. Puedes activarlo en los ajustes del móvil.");return}
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(new Error("la app no ha terminado de cargar; ciérrala del todo, vuelve a abrirla y repite")),8000))]);let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await vapidKey())});
   const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"PUSH");fd.append(e.m,JSON.stringify(sub.toJSON()));
   await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});
   LS.set("hy_push","1");pushCard();toast("🔔 Avisos activados. Te avisaré cuando cambie el horario.")}catch(x){toast("No se pudieron activar los avisos: "+((x&&x.message)||x))}}
