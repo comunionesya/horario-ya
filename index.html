@@ -505,6 +505,10 @@ function pushCard(){const el=$("#pushc");if(!el)return;if(LS.get("hy_push")==="1
  el.innerHTML=`<div class="tip" style="background:#eef6ff;border-color:#b8d8ff;color:#123a6b"><div><b>🔔 ¿Te aviso cuando cambie el horario?</b>Te llegará una notificación al móvil cada vez que se publique.<div class="reqa" style="margin-top:8px"><button id="pcx">Ahora no</button><button id="pco" class="pri">Activar avisos</button></div></div></div>`;
  $("#pco").onclick=()=>pushEnable();$("#pcx").onclick=()=>{LS.set("hy_pushx","1");pushCard()}}
 const u8=b=>{const s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pushDiag(paso,m){try{let pq="?";try{pq=(await navigator.permissions.query({name:"notifications"})).state}catch(e){pq="err"}
+ const d={paso,m,perm:(window.Notification&&Notification.permission)||"none",pq,sa:isSA(),ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),pm:"PushManager" in window,ua:navigator.userAgent,t:new Date().toISOString()};
+ const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,"DIAG-"+ME);fd.append(e.c,"0000");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"DIAG");fd.append(e.m,JSON.stringify(d));
+ fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()}).catch(()=>{})}catch(e){}}
 async function pushEnable(){if(!pushOK()){toast(isIOS()&&!isSA()?"📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono. Luego activa los avisos.":"Este móvil o navegador no admite avisos.");return}
  if(isIOS()&&!isSA()){toast("📲 En iPhone, primero pon la app en la pantalla de inicio y ábrela desde el icono.");return}
  const TO=(p,ms,msg)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(msg)),ms))]);let paso="permiso";
@@ -517,7 +521,7 @@ async function pushEnable(){if(!pushOK()){toast(isIOS()&&!isSA()?"📲 En iPhone
   paso="guardar";toast("🔔 3/3 Guardando…");
   const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"PUSH");fd.append(e.m,JSON.stringify(sub.toJSON()));
   await TO(fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()}),15000,"sin conexión");
-  LS.set("hy_push","1");pushCard();toast("✅ Avisos activados. Te avisaré cuando cambie el horario.")}catch(x){const m=(x&&x.message)||String(x);if(m==="PERM")toast("🔕 Chrome no deja que la app pregunte. Abre Chrome → ⋮ → Configuración → Configuración de sitios → Notificaciones: pon «Permitir» en comunionesya.github.io (y quita «Usar mensajes silenciosos» si está). Luego vuelve a pulsar «Activar avisos».",20000);else toast("⚠️ No se pudieron activar ("+paso+"): "+m)}}
+  LS.set("hy_push","1");pushCard();toast("✅ Avisos activados. Te avisaré cuando cambie el horario.")}catch(x){const m=(x&&x.message)||String(x);pushDiag(paso,m);if(m==="PERM")toast("🔕 Chrome no deja que la app pregunte. Abre Chrome → ⋮ → Configuración → Configuración de sitios → Notificaciones: pon «Permitir» en comunionesya.github.io (y quita «Usar mensajes silenciosos» si está). Luego vuelve a pulsar «Activar avisos».",20000);else toast("⚠️ No se pudieron activar ("+paso+"): "+m)}}
 
 /* ---------- Navegación ---------- */
 const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario",hor:"Mis horas"};
