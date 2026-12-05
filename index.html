@@ -155,7 +155,7 @@ nav button.on{color:var(--ac)}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--bot));transform:translateX(-50%) translateY(20px);opacity:0;z-index:70;background:#0d5c2a;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:.3s;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hsum{padding:14px 16px}.hnav{margin-bottom:6px}.hbig{font:700 40px Outfit,sans-serif;letter-spacing:-.02em}.hbig small{font:600 15px "DM Sans";color:var(--mu)}
 .hbar{height:10px;border-radius:6px;background:var(--hd);overflow:hidden;margin:8px 0 12px}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#9b2c23,#e0703d);border-radius:6px}
-.hkp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.hkp>div{background:var(--hd);border-radius:12px;padding:8px 10px}.hkp small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.hkp b{display:block;font:700 18px Outfit,sans-serif;margin-top:2px}.hkp button{font-size:11.5px;font-weight:700;color:var(--ac);padding:2px 0}
+.hper{display:block;text-transform:none;font:600 12px "DM Sans";color:var(--mu);text-align:center}.hkp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.hkp>div{background:var(--hd);border-radius:12px;padding:8px 10px}.hkp small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.hkp b{display:block;font:700 18px Outfit,sans-serif;margin-top:2px}.hkp button{font-size:11.5px;font-weight:700;color:var(--ac);padding:2px 0}
 .hex{color:#0d7a4a}
 .hrw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--bd);background:var(--card)}
 .hrw.htd{background:color-mix(in srgb,var(--ac) 8%,var(--card))}.hrw.hfu{opacity:.6}
@@ -375,7 +375,8 @@ function toast(t){let el=$("#toast");if(!el){el=document.createElement("div");el
 /* ---------- Mis horas ---------- */
 const HK=()=>"hy_hours_"+nz(ME),MNC=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 let HM=null,HDIRTY=false,HBT=null;
-function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}return o&&o.m?o:{v:1,ts:0,target:0,m:{}}}
+function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}if(!o||!o.m)return{v:2,ts:0,target:0,m:{}};
+ if(o.v!==2){const n={v:2,ts:o.ts,target:o.target,m:{}};for(const mk in o.m){const M=o.m[mk];for(const dd in (M.d||{})){const iso=mk+"-"+dd,pk=pKey(pD(iso));n.m[pk]=n.m[pk]||{d:{}};if(M.target&&!n.m[pk].target)n.m[pk].target=M.target;n.m[pk].d[iso]=M.d[dd]}if(M.target&&!n.m[mk]){n.m[mk]={d:{},target:M.target}}}o=n;LS.set(HK(),JSON.stringify(o))}return o}
 function hPut(o){o.ts=Date.now();LS.set(HK(),JSON.stringify(o));HDIRTY=true;LS.set(HK()+"_d","1");clearTimeout(HBT);HBT=setTimeout(()=>hBackup(),45000)}
 const fh=x=>{x=Math.round(x*100)/100;return(Number.isInteger(x)?String(x):x.toFixed(2).replace(/0$/,"")).replace(".",",")};
 const feur=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
@@ -383,21 +384,24 @@ const tsp=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||"");return m?+m[1]+(+m[2])/6
 const tfm=x=>{x=((x%24)+24)%24;return p2(Math.floor(x))+":"+p2(Math.round((x%1)*60)%60)};
 function dayHours(d){if(!d)return 0;if(d.t&&d.t.length)return d.t.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0);return+d.h||0}
 function mKey(dt){return dt.getFullYear()+"-"+p2(dt.getMonth()+1)}
+function pKey(dt){const x=dt.getDate()>=26?new Date(dt.getFullYear(),dt.getMonth()+1,1):dt;return mKey(x)}
+function pRange(pk){const [y,m]=pk.split("-").map(Number);return[new Date(y,m-2,26),new Date(y,m-1,25)]}
+const fdm=d=>d.getDate()+" "+MNC[d.getMonth()].toLowerCase();
 function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),days=M.d||{};let h=0,e=0,n=0;for(const k in days){h+=dayHours(days[k]);e+=+(days[k].e||0);if(dayHours(days[k])>0)n++}return{h,e,tg,n,ex:tg?Math.max(0,h-tg):0,left:tg?Math.max(0,tg-h):0}}
 function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
-function vHor(){const el=$("#v-hor"),now=new Date();if(!HM)HM=new Date(now.getFullYear(),now.getMonth(),1);const o=hGet(),mk=mKey(HM),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
+function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
- let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp">‹</button><b>${MN[HM.getMonth()]} ${HM.getFullYear()}</b><button id="hn">›</button></div>
+ let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp">‹</button><b>${MN[HM.getMonth()]} ${HM.getFullYear()}<small class="hper">del ${fdm(PS)} al ${fdm(PE)}</small></b><button id="hn">›</button></div>
   <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fh(st.tg)} h`:""}</small></div>
   ${st.tg?`<div class="hbar"><i style="width:${pct}%"></i></div>`:""}
   <div class="hkp"><div><small>Objetivo del mes</small><b>${st.tg?fh(st.tg)+" h":"Sin poner"}</b><button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
    <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b></div>
    <div><small>Extras en €</small><b>${st.e?feur(st.e):"—"}</b></div></div></div>`;
  // pending suggestions
- const sug=[];const nd=new Date(HM.getFullYear(),HM.getMonth()+1,0).getDate();
- for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d);if(iso>tI)break;if(M.d&&M.d[p2(d)])continue;const sc=schedFor(iso);if(sc)sug.push(iso)}
+ const sug=[];
+ 
  h+=`<div class="card"><div class="tsec">DÍAS DEL MES <span style="float:right;font-weight:600">toca un día para apuntar</span></div>`;
- for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d),dt=pD(iso),rec=(M.d||{})[p2(d)],sc=null,fut=iso>tI;if(fut&&!rec)continue;
+ for(let dt=new Date(PS);dt<=PE;dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)){const iso=isoOf(dt),d=dt.getDate(),rec=(M.d||{})[iso],sc=null,fut=iso>tI;if(fut&&!rec)continue;
   const hh=dayHours(rec);let mid="";
   if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n||rec.e?`<small class="hob">📝 ${eh(rec.n||"")}${rec.e?` · <b>${feur(+rec.e)}</b>`:""}</small>`:""}`}
   else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
@@ -406,7 +410,7 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM)HM=new Date(now.getFu
  h+=`</div>`;
  // history
  const ks=Object.keys(o.m).filter(k=>Object.keys(o.m[k].d||{}).length).sort().reverse();let tex=0,teu=0;ks.forEach(k=>{const s2=monthStats(o,k);tex+=s2.ex;teu+=s2.e});
- if(ks.length){h+=`<div class="card"><div class="tsec">HISTÓRICO <span style="float:right;font-weight:600">extra total: ${fh(tex)} h${teu?" · "+feur(teu):""}</span></div>${ks.map(k=>{const s2=monthStats(o,k),[yy,mm]=k.split("-");return`<button class="hrw" data-m="${k}"><span class="hdd"><small>${yy}</small><b style="font-size:16px">${MNC[+mm-1]}</b></span><span class="hmid"><b class="hv">${fh(s2.h)} h${s2.tg?` / ${fh(s2.tg)}`:""}</b><small>${s2.ex>0?`<b class="hex">+${fh(s2.ex)} h extra</b>`:s2.tg?`${k===mKey(new Date())?"faltan":"faltaron"} ${fh(s2.left)} h`:""}${s2.e?" · "+feur(s2.e):""} · ${s2.n} días</small></span><span class="hgo">›</span></button>`}).join("")}</div>`}
+ if(ks.length){h+=`<div class="card"><div class="tsec">HISTÓRICO <span style="float:right;font-weight:600">extra total: ${fh(tex)} h${teu?" · "+feur(teu):""}</span></div>${ks.map(k=>{const s2=monthStats(o,k),[yy,mm]=k.split("-");return`<button class="hrw" data-m="${k}"><span class="hdd"><small>${yy}</small><b style="font-size:16px">${MNC[+mm-1]}</b></span><span class="hmid"><b class="hv">${fh(s2.h)} h${s2.tg?` / ${fh(s2.tg)}`:""}</b><small>${s2.ex>0?`<b class="hex">+${fh(s2.ex)} h extra</b>`:s2.tg?`${k===pKey(new Date())?"faltan":"faltaron"} ${fh(s2.left)} h`:""}${s2.e?" · "+feur(s2.e):""} · ${s2.n} días</small></span><span class="hgo">›</span></button>`}).join("")}</div>`}
  if(!Object.keys(o.m).length&&CFGA&&CFGA.form)h+=`<div class="card" style="padding:14px 16px"><b>¿Has cambiado de móvil?</b><div style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Si ya tenías horas apuntadas en otro móvil, puedes recuperarlas.</div><button class="reqb" id="hrec" style="margin:0">↩️ Recuperar mis horas</button></div>`;
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
  el.innerHTML=h;
@@ -423,7 +427,7 @@ function hTarget(mk){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",s=d
  document.body.appendChild(s);setTimeout(()=>$("#htv").focus(),50);
  s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const v=parseFloat(($("#htv").value||"").replace(",","."));if(!(v>0)){$("#htv").focus();return}
   const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].target=v;if($("#htall").checked)o2.target=v;hPut(o2);s.remove();vHor();toast("🎯 Objetivo guardado: "+fh(v)+" h")}}
-function hEdit(iso){const o=hGet(),mk=iso.slice(0,7),dd=iso.slice(8),rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
+function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
  let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t";
  const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
  const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):parseFloat(String(($("#hhv")||{}).value||(rec&&rec.h)||"").replace(",","."))||0;
