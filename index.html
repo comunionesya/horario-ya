@@ -374,7 +374,7 @@ function toast(t){let el=$("#toast");if(!el){el=document.createElement("div");el
 
 /* ---------- Mis horas ---------- */
 const HK=()=>"hy_hours_"+nz(ME),MNC=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-let HM=null,HDIRTY=false,HBT=null;
+let HM=null,HDIRTY=false,HBT=null;const HMIN="2026-12";
 function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}if(!o||!o.m)return{v:2,ts:0,target:0,m:{}};
  if(o.v!==2){const n={v:2,ts:o.ts,target:o.target,m:{}};for(const mk in o.m){const M=o.m[mk];for(const dd in (M.d||{})){const iso=mk+"-"+dd,pk=pKey(pD(iso));n.m[pk]=n.m[pk]||{d:{}};if(M.target&&!n.m[pk].target)n.m[pk].target=M.target;n.m[pk].d[iso]=M.d[dd]}if(M.target&&!n.m[mk]){n.m[mk]={d:{},target:M.target}}}o=n;LS.set(HK(),JSON.stringify(o))}return o}
 function hPut(o){o.ts=Date.now();LS.set(HK(),JSON.stringify(o));HDIRTY=true;LS.set(HK()+"_d","1");clearTimeout(HBT);HBT=setTimeout(()=>hBackup(),45000)}
@@ -391,7 +391,7 @@ function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),da
 function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
 function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
- let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp">‹</button><b id="hpk" class="hpk">${cap(MN[PS.getMonth()])} a ${cap(MN[PE.getMonth()])} <span class="hcar">▾</span><small class="hper">del 26 ${MNC[PS.getMonth()].toLowerCase()} al 25 ${MNC[PE.getMonth()].toLowerCase()} · ${PE.getFullYear()}</small></b><button id="hn">›</button></div>
+ let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp" ${mk<=HMIN?"disabled":""}>‹</button><b id="hpk" class="hpk">${cap(MN[PS.getMonth()])} a ${cap(MN[PE.getMonth()])} <span class="hcar">▾</span><small class="hper">del 26 ${MNC[PS.getMonth()].toLowerCase()} al 25 ${MNC[PE.getMonth()].toLowerCase()} · ${PE.getFullYear()}</small></b><button id="hn">›</button></div>
   <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fh(st.tg)} h`:""}</small></div>
   ${st.tg?`<div class="hbar"><i style="width:${pct}%"></i></div>`:""}
   <div class="hkp"><div><small>Horas a hacer</small><b>${st.tg?fh(st.tg)+" h":"Sin poner"}</b><button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
@@ -417,7 +417,7 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).s
  if(!Object.keys(o.m).length&&CFGA&&CFGA.form)h+=`<div class="card" style="padding:14px 16px"><b>¿Has cambiado de móvil?</b><div style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Si ya tenías horas apuntadas en otro móvil, puedes recuperarlas.</div><button class="reqb" id="hrec" style="margin:0">↩️ Recuperar mis horas</button></div>`;
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
  el.innerHTML=h;
- $("#hp").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
+ $("#hp").onclick=()=>{if(mk<=HMIN)return;HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
  $("#htg").onclick=()=>hTarget(mk);$("#hpk").onclick=()=>hPer(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
  const ab=$("#hadd1");if(ab)ab.onclick=()=>hPick(PS,PE);
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}};
@@ -443,7 +443,7 @@ function hX(mk,id){const o=hGet(),cur=id?xList(o,mk).find(x=>x.id===id):null,s=d
   else{rmFrom();const it={id:cur&&!cur.fx&&!fx?cur.id:Date.now().toString(36),n,a};if(fx)o2.fx.push(Object.assign(it,{from:mk}));else o2.m[mk].x.push(it)}
   hPut(o2);s.remove();vHor();toast("✅ Extra guardado"+(fx?" (fijo todos los meses)":""))}}
 function hPer(mk){const o=hGet(),now=pKey(new Date()),ks=new Set(Object.keys(o.m).filter(k=>Object.keys((o.m[k]||{}).d||{}).length||((o.m[k]||{}).x||[]).length));
- const [ny,nm]=now.split("-").map(Number);let first=new Date(ny,nm-13,1);ks.forEach(k=>{const [y,m]=k.split("-").map(Number),d=new Date(y,m-1,1);if(d<first)first=d});
+ const [ny,nm]=now.split("-").map(Number);const first=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);
  const L=[];for(let d=new Date(ny,nm+1,1);d>=first;d=new Date(d.getFullYear(),d.getMonth()-1,1))L.push(mKey(d));
  const lab=k=>{const [y,m]=k.split("-").map(Number),a=new Date(y,m-2,1),b=new Date(y,m-1,1);return`${cap(MN[a.getMonth()])} a ${cap(MN[b.getMonth()])}`};
  const s=document.createElement("div");s.className="sheet";let yr=null;
