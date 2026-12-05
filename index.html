@@ -264,7 +264,7 @@ function start(){$("#loading").classList.add("hidden");
  if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
- tip();go(VIEW);hRestore()}
+ tip();go(VIEW);hRestore().then(hCodeCheck)}
 
 function allNames(){const s=new Map();(D.names||[]).forEach(n=>s.set(nz(n),n));(D.days||[]).forEach(d=>d.tables.forEach(t=>t.rows.forEach(r=>{if(r.n&&r.n!=="???"&&!s.has(nz(r.n)))s.set(nz(r.n),r.n)})));return[...s.values()].sort((a,b)=>a.localeCompare(b,"es"))}
 function showPicker(){const p=$("#picker"),L=$("#plist"),q=$("#psearch");p.classList.remove("hidden");
@@ -490,7 +490,8 @@ async function hBackup(){if(!CFGA||!CFGA.form||!ME||LS.get(HK()+"_d")!=="1")retu
  try{data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer())}catch(e){}
  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,data)),blob="h1."+o.ts+"."+b64e(iv)+"."+b64e(ct),e=CFGA.e,fd=new URLSearchParams();
  fd.append(e.n,ME);fd.append(e.c,code);fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"HORAS");fd.append(e.m,blob);
- await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});LS.set(HK()+"_d","0")}catch(e){}}
+ await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});LS.set(HK()+"_d","0");LS.set(HK()+"_bc",code)}catch(e){}}
+function hCodeCheck(){try{const code=LS.get("hy_code"),o=hGet();if(code&&o.ts&&LS.get(HK()+"_bc")!==code){LS.set(HK()+"_d","1");setTimeout(()=>hBackup(),4000)}}catch(e){}}
 async function hRestore(){const b=D&&D.myh;if(!b||typeof b!=="string"||!b.startsWith("h1."))return;const q=b.split("."),ts=+q[1],cur=hGet();if(cur.ts>=ts)return;const code=LS.get("hy_code");if(!code)return;
  try{const k=await hKey(code,"hy-horas|"+nz(ME));let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(q[2])},k,ub(q[3])));try{pt=await gunz(pt)}catch(e){}const o=JSON.parse(new TextDecoder().decode(pt));if(o&&o.m){o.ts=ts;LS.set(HK(),JSON.stringify(o));if(VIEW==="hor")vHor()}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hBackup()});
