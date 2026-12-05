@@ -396,9 +396,8 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM)HM=new Date(now.getFu
  // pending suggestions
  const sug=[];const nd=new Date(HM.getFullYear(),HM.getMonth()+1,0).getDate();
  for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d);if(iso>tI)break;if(M.d&&M.d[p2(d)])continue;const sc=schedFor(iso);if(sc)sug.push(iso)}
- if(sug.length)h+=`<button class="reqb" id="hsug">⚡ Apuntar ${sug.length} día${sug.length>1?"s":""} según el horario</button>`;
  h+=`<div class="card"><div class="tsec">DÍAS DEL MES <span style="float:right;font-weight:600">toca un día para apuntar</span></div>`;
- for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d),dt=pD(iso),rec=(M.d||{})[p2(d)],sc=schedFor(iso),fut=iso>tI;if(fut&&!sc&&!rec)continue;
+ for(let d=1;d<=nd;d++){const iso=mk+"-"+p2(d),dt=pD(iso),rec=(M.d||{})[p2(d)],sc=null,fut=iso>tI;if(fut&&!rec)continue;
   const hh=dayHours(rec);let mid="";
   if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n||rec.e?`<small class="hob">📝 ${eh(rec.n||"")}${rec.e?` · <b>${feur(+rec.e)}</b>`:""}</small>`:""}`}
   else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
@@ -424,7 +423,7 @@ function hTarget(mk){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",s=d
  document.body.appendChild(s);setTimeout(()=>$("#htv").focus(),50);
  s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const v=parseFloat(($("#htv").value||"").replace(",","."));if(!(v>0)){$("#htv").focus();return}
   const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].target=v;if($("#htall").checked)o2.target=v;hPut(o2);s.remove();vHor();toast("🎯 Objetivo guardado: "+fh(v)+" h")}}
-function hEdit(iso){const o=hGet(),mk=iso.slice(0,7),dd=iso.slice(8),rec=((o.m[mk]||{}).d||{})[dd]||null,sc=schedFor(iso),dt=pD(iso);
+function hEdit(iso){const o=hGet(),mk=iso.slice(0,7),dd=iso.slice(8),rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
  let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t";
  const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
  const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):parseFloat(String(($("#hhv")||{}).value||(rec&&rec.h)||"").replace(",","."))||0;
