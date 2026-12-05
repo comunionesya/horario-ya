@@ -219,7 +219,7 @@ async function decrypt(raw,code){const enc=new TextEncoder(),m=raw.meta;if(m.v==
  const kk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(m.salt),iterations:m.it||150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
  for(const s of raw.slots){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(s.i)},kk,ub(s.c))))}catch(e){continue}
   const dk=await crypto.subtle.importKey("raw",ub(o.k),"AES-GCM",false,["decrypt"]);let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m.iv)},dk,ub(raw.ct)));if(m.z)pt=await gunz(pt);
-  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;d.myp=o.p||[];return d}
+  const d=JSON.parse(new TextDecoder().decode(pt));d.me=o.n;d.myp=o.p||[];d.myr=o.r||[];return d}
  throw new Error("code")}
  const pin=code;
  const km=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
@@ -311,7 +311,7 @@ function vEq(){const el=$("#v-eq"),days=D.days||[],t=isoOf(new Date());if(!days.
 
 /* ---------- Mi calendario ---------- */
 const FRL={dia:"Todo el día",med:"Solo mediodía",noche:"Solo noche"};
-function mySent(){let L=[];try{L=JSON.parse(LS.get("hy_sent")||"[]")}catch(e){}const my=D.myp||[];return L.filter(x=>Date.now()-x.at<45*864e5&&!my.some(p=>p[0]===x.f&&p[1]===x.t&&p[2]===x.fr))}
+function mySent(){let L=[];try{L=JSON.parse(LS.get("hy_sent")||"[]")}catch(e){}const my=D.myp||[];const rr=D.myr||[],K=L.filter(x=>Date.now()-x.at<45*864e5&&!my.some(p=>p[0]===x.f&&p[1]===x.t&&p[2]===x.fr)&&!rr.includes(x.f));if(K.length!==L.length)LS.set("hy_sent",JSON.stringify(K));return K}
 function myReqs(){const o=(D.myp||[]).map(p=>({f:p[0],t:p[1],fr:p[2],st:p[3],m:p[4]}));mySent().forEach(x=>o.push({f:x.f,t:x.t,fr:x.fr,st:"Enviada",m:x.m}));return o.sort((a,b)=>b.f.localeCompare(a.f))}
 function vCal(){const el=$("#v-cal"),t=new Date(),tI=isoOf(t);if(!CM)CM=new Date(t.getFullYear(),t.getMonth(),1);
  const mine=(D.cal||{})[ME]||[],by={};mine.forEach(e=>(by[e[0]]=by[e[0]]||[]).push(e));
