@@ -623,6 +623,8 @@ $("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="shee
   if(a==="push"){pushEnable();return}if(a==="tipo"){hTipo();return}if(a==="name"){["#hdr","#main","#nav"].forEach(x=>$(x).classList.add("hidden"));showPicker()}else if(a==="reload")location.reload();else if(a==="out"){LS.del("hy_code");LS.del("hy_pin");location.reload()}}};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D){getRaw().then(raw=>decrypt(raw,LS.get("hy_code")||"")).then(nd=>{if(nd.at!==D.at){D=nd;start()}}).catch(()=>{})}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+function clrNotif(){try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(L=>L.forEach(n=>n.close())).catch(()=>{})}catch(e){}}
+clrNotif();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clrNotif()});
 boot();
 </script>
 </body>
