@@ -174,6 +174,7 @@ nav button.on{color:var(--ac)}
 .pwb{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.pwb b{width:22px;height:2px;background:#dde2ec}.pwb span{width:28px;height:28px;border-radius:50%;background:#eef1f6;color:var(--mu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;position:relative}.pwb span i{color:var(--mu);position:absolute;top:31px;font-style:normal;font-size:10px;font-weight:600;white-space:nowrap}.pwb span.on{background:var(--ac);color:#fff}.pwb span.ok{background:#2e7d32;color:#fff}.pwb{padding-bottom:14px}
 .pwl{text-align:left;margin:0 0 14px;padding-left:22px;line-height:1.45}.pwl li{margin:0 0 8px}.pwk{display:inline-block;background:#eef1f6;border-radius:6px;padding:0 6px;font-weight:700}.pwn{font-size:13px}.pwz .it{text-align:center!important}
 .tpo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--bd)!important}.tpo small{color:var(--mu);font-weight:500;line-height:1.35}.tpo.on{border-color:var(--ac)!important;background:#fbefee!important}
+#v-cal button.hh small{font-weight:800;color:#0d5c2a}
 </style>
 </head>
 <body>
@@ -338,13 +339,13 @@ function myReqs(){const o=(D.myp||[]).map(p=>({f:p[0],t:p[1],fr:p[2],st:p[3],m:p
 function vCal(){const el=$("#v-cal"),t=new Date(),tI=isoOf(t);if(!CM)CM=new Date(t.getFullYear(),t.getMonth(),1);
  const mine=(D.cal||{})[ME]||[],by={};mine.forEach(e=>(by[e[0]]=by[e[0]]||[]).push(e));
  const rq={};myReqs().forEach(r=>{if(r.st==="Concedido")return;for(let d=pD(r.f);d<=pD(r.t);d.setDate(d.getDate()+1)){const k=isoOf(d);if(!rq[k]||r.st!=="Denegado")rq[k]=r}});
- const work={};(D.days||[]).forEach(d=>{const rs=myRows(d);if(rs.length){const s=rs.flatMap(x=>segs(x.r));work[d.iso]=s.length?T(Math.min(...s.map(x=>x.a))):"✓"}});
+ const HA=allDays(hGet()); const work={};(D.days||[]).forEach(d=>{const rs=myRows(d);if(rs.length){const s=rs.flatMap(x=>segs(x.r));work[d.iso]=s.length?T(Math.min(...s.map(x=>x.a))):"✓"}});
  const lo=pD(D.calFrom||D.from),hi=pD(D.calTo||D.to),minM=lo?new Date(lo.getFullYear(),lo.getMonth(),1):null,maxM=hi?new Date(hi.getFullYear(),hi.getMonth(),1):null;
  const y=CM.getFullYear(),m=CM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
  let g=["L","M","X","J","V","S","D"].map(x=>`<i>${x}</i>`).join("");for(let i=0;i<first;i++)g+="<span></span>";
  for(let d=1;d<=nd;d++){const iso=y+"-"+p2(m+1)+"-"+p2(d),es=by[iso]||[],k=es.length?es[0][1]:"",w=work[iso],q=rq[iso],inR=REQ&&REQ.a&&iso>=REQ.a&&iso<=(REQ.b||REQ.a);
-  const cls=[k?"k-"+k:(w?"wk":""),q&&!k?(q.st==="Denegado"?"dn":"rq"):"",inR?"rs":"",iso===tI?"td":"",!REQ&&iso===CSEL?"sel":"",iso<tI?"ps":""].join(" ");
-  const sub=k?(k==="M"?"½ med":k==="N"?"½ noche":KL[k]?KL[k][0].split(" ")[0]:""):q?(q.st==="Denegado"?"Denegado":"Pedido"):w||"";
+  const cls=[k?"k-"+k:(w?"wk":""),HA[iso]&&dayHours(HA[iso])>0&&!k?"hh":"",q&&!k?(q.st==="Denegado"?"dn":"rq"):"",inR?"rs":"",iso===tI?"td":"",!REQ&&iso===CSEL?"sel":"",iso<tI?"ps":""].join(" ");
+  const hh=HA[iso]?dayHours(HA[iso]):0,sub=k?(k==="M"?"½ med":k==="N"?"½ noche":KL[k]?KL[k][0].split(" ")[0]:""):hh>0?fh(hh)+"h":q?(q.st==="Denegado"?"Denegado":"Pedido"):"";
   g+=`<button data-d="${iso}" class="${cls}">${d}${sub?`<small>${sub}</small>`:""}</button>`}
  let det="";if(CSEL&&!REQ){const es=by[CSEL]||[],dd=pD(CSEL),day=(D.days||[]).find(x=>x.iso===CSEL),q=rq[CSEL];det=`<div class="cdet"><h4>${DL[dd.getDay()][0].toUpperCase()+DL[dd.getDay()].slice(1)} ${dd.getDate()} de ${MN[dd.getMonth()]}</h4>`;
   es.forEach(e=>{const k=KL[e[1]]||["Libre","#ff9aa2"];det+=`<p><span class="chip" style="background:${k[1]}">${k[0]}</span></p>`});
