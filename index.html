@@ -176,10 +176,11 @@ nav button.on{color:var(--ac)}
 .tpo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--bd)!important}.tpo small{color:var(--mu);font-weight:500;line-height:1.35}.tpo.on{border-color:var(--ac)!important;background:#fbefee!important}
 #v-cal button.hh small{font-weight:800;color:#0d5c2a}
 .hhb{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;background:var(--hd);color:var(--fg);font-weight:700;font-size:14.5px}
-.hhsum{display:flex;gap:8px;margin:0 0 12px}.hhsum div{flex:1;background:var(--hd);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.hhsum small{color:var(--mu);font-weight:600;font-size:12px}.hhsum b{font-size:17px}.hhsum .tt{background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hhsum .tt small{color:#e4f5ea}
+.hhsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}.hhsum>*{min-width:0;text-align:left;background:var(--hd);border-radius:12px;padding:8px 7px;display:flex;flex-direction:column}.hhsum small{color:var(--mu);font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hhsum b{font-size:14px;white-space:nowrap}.hhsum button{border:1.5px dashed var(--ac)}.hhsum .tt{background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hhsum .tt small{color:#e4f5ea}
 .hhl{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}.hhl .pyr{font:700 13px "DM Sans";color:var(--mu);margin-top:4px}
 .hhl button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;text-align:left}
 .hhm{display:flex;flex-direction:column}.hhm b{font-size:16px}.hhm small,.hhv small{color:var(--mu);font-size:12px}.hhv{display:flex;flex-direction:column;align-items:flex-end;text-align:right}.hhv b{font-size:17px;color:#0d5c2a}.hhv u{color:var(--ac);font-weight:700;text-decoration:none}
+.hhcap{font:700 12px "DM Sans";color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}.hhy{display:flex;gap:6px;margin:0 0 10px}.hhy button{padding:6px 14px;border-radius:999px;background:var(--hd);font-weight:700}.hhy button.on{background:var(--ac);color:#fff}.hhfx{font-size:13px;color:var(--mu);margin:0 0 10px}.hhfx u{color:var(--ac);font-weight:700;text-decoration:none}
 .hhn{color:var(--mu);font-size:12.5px;text-align:center;margin:10px 0 0}
 </style>
 </head>
@@ -483,28 +484,50 @@ function hTipo(){const o=hGet(),t=o.tipo==="extra"?"extra":"fijo",s=document.cre
  document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-t]");if(e.target===s||b&&b.dataset.t==="x"){s.remove();return}if(!b)return;const o2=hGet();o2.tipo=b.dataset.t;hPut(o2);s.remove();HW=null;HM=null;if(VIEW==="hor")vHor();toast(o2.tipo==="extra"?"⭐ Ahora estás como Extra: horas por semana, todas se cobran":"🏠 Ahora estás como Fijo: horas por mes del 26 al 25")}}
 /* ---------- Histórico de lo cobrado (mes a mes) ---------- */
+let HHY=null;
+function nomFor(o,k){const N=o.nom||{};if(k in N)return N[k]==null?null:+N[k];const F=o.nomf;return F&&k>=F.from?+F.a:null}
+function nomFix(o,k){const F=o.nomf;return !!(F&&k>=F.from&&!((o.nom||{}).hasOwnProperty(k)))}
+function nomFreeze(o,upto){const F=o.nomf;if(!F)return;o.nom=o.nom||{};let [y,m]=F.from.split("-").map(Number);for(;;){const k=y+"-"+p2(m);if(k>=upto)break;if(!(k in o.nom))o.nom[k]=+F.a;m++;if(m>12){m=1;y++}}}
 function histList(o){const now=new Date(),L=[];
- if(isX(o)){const by={};for(let d=pD(XMIN);d<=addD(wMon(now),7);d=addD(d,7)){const st=weekStats(o,d),pk=mKey(addD(d,7));by[pk]=by[pk]||{k:pk,ex:0,h:0,n:0};by[pk].ex+=st.tot;by[pk].h+=st.h;by[pk].n++}
+ if(isX(o)){const by={};for(let d=pD(XMIN);d<=addD(wMon(now),7);d=addD(d,7)){const st=weekStats(o,d),pk=mKey(addD(d,7));by[pk]=by[pk]||{k:pk,he:0,e:0,h:0};by[pk].he+=st.he;by[pk].e+=st.e;by[pk].h+=st.h}
   Object.values(by).forEach(x=>{const [y,m]=x.k.split("-").map(Number);x.lab=cap(MN[m-1]);x.y=y;x.sub=fh(x.h)+" h trabajadas";L.push(x)})}
- else{const cur=pKey(now),[cy,cm]=cur.split("-").map(Number);for(let d=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);d<=new Date(cy,cm-1,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=mKey(d),st=monthStats(o,k),[PS,PE]=pRange(k);L.push({k,ex:st.tot,h:st.h,lab:cap(MN[d.getMonth()]),y:d.getFullYear(),sub:"del 26 "+MNC[PS.getMonth()].toLowerCase()+" al 25 "+MNC[PE.getMonth()].toLowerCase()})}}
- const N=o.nom||{};L.forEach(x=>{x.nom=N[x.k]!=null?+N[x.k]:null;x.tot=x.ex+(x.nom||0)});return L.sort((a,b)=>b.k.localeCompare(a.k))}
-function hHist(){const o=hGet(),L=histList(o),old=$("#hhs");if(old)old.remove();const s=document.createElement("div");s.className="sheet";s.id="hhs";
- const tEx=L.reduce((a,x)=>a+x.ex,0),tN=L.reduce((a,x)=>a+(x.nom||0),0),anyN=L.some(x=>x.nom!=null);let yr=null;
+ else{const cur=pKey(now),[cy,cm]=cur.split("-").map(Number);for(let d=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);d<=new Date(cy,cm-1,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=mKey(d),st=monthStats(o,k),[PS,PE]=pRange(k);L.push({k,he:st.exe,e:st.e,h:st.h,lab:cap(MN[d.getMonth()]),y:d.getFullYear(),sub:"del 26 "+MNC[PS.getMonth()].toLowerCase()+" al 25 "+MNC[PE.getMonth()].toLowerCase()})}}
+ L.forEach(x=>{x.nom=nomFor(o,x.k);x.fx=nomFix(o,x.k);x.ex=x.he+x.e;x.tot=x.ex+(x.nom||0)});return L.sort((a,b)=>b.k.localeCompare(a.k))}
+function hHist(){const o=hGet(),A=histList(o),ys=[...new Set(A.map(x=>x.y))],old=$("#hhs");if(old)old.remove();if(!HHY||!ys.includes(HHY))HHY=ys[0];
+ const L=A.filter(x=>x.y===HHY),sm=f=>L.reduce((a,x)=>a+(f(x)||0),0),s=document.createElement("div");s.className="sheet";s.id="hhs";const F=o.nomf;
  s.innerHTML=`<div><h3>📊 Histórico de lo cobrado</h3>
-  <div class="hhsum"><div><small>⭐ Extras</small><b>${feur(tEx)}</b></div>${anyN?`<div><small>💼 Nóminas</small><b>${feur(tN)}</b></div><div class="tt"><small>Total</small><b>${feur(tEx+tN)}</b></div>`:""}</div>
-  <div class="hhl">${L.map(x=>{const hd=x.y!==yr?`<div class="pyr">${x.y}</div>`:"";yr=x.y;return hd+`<button data-k="${x.k}"><span class="hhm"><b>${x.lab}</b><small>${x.sub}</small></span><span class="hhv"><b>${feur(x.tot)}</b><small>${x.nom!=null?`💼 ${feur(x.nom)} · ⭐ ${feur(x.ex)}`:`⭐ extras · <u>+ nómina</u>`}</small></span></button>`}).join("")}</div>
-  <p class="hhn">La nómina es opcional: toca un mes para apuntarla. Solo se ve aquí.</p>
+  ${ys.length>1?`<div class="hhy">${ys.map(y=>`<button data-y="${y}" class="${y===HHY?"on":""}">${y}</button>`).join("")}</div>`:""}
+  <div class="hhcap">Total del año ${HHY}</div>
+  <div class="hhsum"><div><small>⭐ Extras</small><b>${feur(sm(x=>x.e))}</b></div><div><small>⏱ Horas extra</small><b>${feur(sm(x=>x.he))}</b></div><button id="hhnf"><small>💼 Nóminas</small><b>${feur(sm(x=>x.nom))}</b></button><div class="tt"><small>Total</small><b>${feur(sm(x=>x.tot))}</b></div></div>
+  ${F?`<div class="hhfx">📌 Nómina fija: <b>${feur(+F.a)}</b>/mes · <u id="hhnf2">cambiar</u></div>`:""}
+  <div class="hhl">${L.map(x=>`<button data-k="${x.k}"><span class="hhm"><b>${x.lab}</b><small>${x.sub}</small></span><span class="hhv"><b>${feur(x.tot)}</b><small>${x.nom!=null?`💼 ${feur(x.nom)}${x.fx?" 📌":""} · `:""}⏱ ${feur(x.he)} · ⭐ ${feur(x.e)}${x.nom==null?` · <u>+ nómina</u>`:""}</small></span></button>`).join("")}</div>
+  <p class="hhn">La nómina es opcional: toca un mes para apuntarla, o «Nóminas» para poner una fija. Solo se ve aquí.</p>
   <button class="it" id="hhc" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);
- s.onclick=e=>{if(e.target===s||e.target.id==="hhc"){s.remove();return}const b=e.target.closest("button[data-k]");if(b)hNom(b.dataset.k,L.find(x=>x.k===b.dataset.k))}}
-function hNom(k,x){const o=hGet(),cur=(o.nom||{})[k],s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
- s.innerHTML=`<div><h3>💼 Nómina de ${x.lab.toLowerCase()} ${x.y}</h3><p style="margin:0 0 12px;color:var(--mu)">Lo que te ingresan de nómina ese mes (sin contar los extras, que ya se suman solos: ${feur(x.ex)}).</p>
+ s.onclick=e=>{if(e.target===s||e.target.id==="hhc"){s.remove();return}const y=e.target.closest("button[data-y]");if(y){HHY=+y.dataset.y;hHist();return}
+  if(e.target.closest("#hhnf")||e.target.id==="hhnf2"){hNomF();return}const b=e.target.closest("button[data-k]");if(b)hNom(b.dataset.k,A.find(x=>x.k===b.dataset.k))}}
+const pEur=v=>parseFloat(String(v||"").trim().replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));
+function hNomF(){const o=hGet(),F=o.nomf,now=isX(o)?mKey(new Date()):pKey(new Date()),s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
+ s.innerHTML=`<div><h3>📌 Nómina fija</h3><p style="margin:0 0 12px;color:var(--mu)">Se pone sola todos los meses desde este. Si un mes cobras distinto, toca ese mes y lo cambias solo para él.</p>
+  <label class="hlb">Nómina de cada mes (€)</label><input id="hnv" class="hin" inputmode="decimal" placeholder="Ej. 1380" value="${F?String(F.a).replace(".",","):""}">
+  <button class="it pri" id="hns" style="text-align:center">Guardar</button>${F?`<button class="it" id="hnd" style="text-align:center;color:#c62828">Quitar la nómina fija (desde este mes)</button>`:""}<button class="it" id="hnc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);setTimeout(()=>$("#hnv").focus(),50);
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="hnc"){s.remove();return}const o2=hGet();
+  if(t.id==="hnd"){nomFreeze(o2,now);delete o2.nomf;hPut(o2);s.remove();hHist();toast("Nómina fija quitada desde este mes");return}
+  if(t.id!=="hns")return;const v=pEur($("#hnv").value);if(!(v>=0)){$("#hnv").focus();return}
+  const fr=o2.nomf&&o2.nomf.from>now?o2.nomf.from:now;if(o2.nomf&&o2.nomf.from<now)nomFreeze(o2,now);o2.nomf={a:v,from:fr};if(o2.nom)delete o2.nom[now];
+  hPut(o2);s.remove();hHist();toast("📌 Nómina fija: "+feur(v)+" al mes")}}
+function hNom(k,x){const o=hGet(),cur=nomFor(o,k),fx=nomFix(o,k),s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
+ s.innerHTML=`<div><h3>💼 Nómina de ${x.lab.toLowerCase()} ${x.y}</h3><p style="margin:0 0 12px;color:var(--mu)">Lo que te ingresan de nómina ese mes. Las horas extra (${feur(x.he)}) y los extras (${feur(x.e)}) se suman solos.</p>
   <label class="hlb">Nómina (€)</label><input id="hnv" class="hin" inputmode="decimal" placeholder="Ej. 1380" value="${cur!=null?String(cur).replace(".",","):""}">
+  <label class="hchk"><input type="checkbox" id="hnf" ${fx?"checked":""}> 📌 Fija: la misma todos los meses</label>
   <button class="it pri" id="hns" style="text-align:center">Guardar</button>${cur!=null?`<button class="it" id="hnd" style="text-align:center;color:#c62828">Quitar la nómina de este mes</button>`:""}<button class="it" id="hnc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);setTimeout(()=>$("#hnv").focus(),50);
  s.onclick=e=>{const t=e.target;if(t===s||t.id==="hnc"){s.remove();return}const o2=hGet();o2.nom=o2.nom||{};
-  if(t.id==="hnd"){delete o2.nom[k];hPut(o2);s.remove();hHist();toast("Nómina quitada");return}
-  if(t.id!=="hns")return;const v=parseFloat(($("#hnv").value||"").trim().replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));if(!(v>=0)){$("#hnv").focus();return}o2.nom[k]=v;hPut(o2);s.remove();hHist();toast("✅ Nómina guardada: "+feur(v))}}
+  if(t.id==="hnd"){o2.nom[k]=null;hPut(o2);s.remove();hHist();toast("Nómina quitada de este mes");return}
+  if(t.id!=="hns")return;const v=pEur($("#hnv").value);if(!(v>=0)){$("#hnv").focus();return}
+  const fxo=$("#hnf").checked;if(fxo){if(o2.nomf&&o2.nomf.from<k)nomFreeze(o2,k);o2.nomf={a:v,from:k};delete o2.nom[k]}else o2.nom[k]=v;
+  hPut(o2);s.remove();hHist();toast("✅ Nómina guardada: "+feur(v)+(fxo?" (fija todos los meses)":""))}}
 function hPick(PS,PE){const s=document.createElement("div");s.className="sheet";const t=new Date(),def=t<PS?PS:t>PE?PE:t;
  s.innerHTML=`<div><h3>¿Qué día quieres apuntar?</h3><input type="date" id="hpd" class="hin" min="${isoOf(PS)}" max="${isoOf(PE)}" value="${isoOf(def)}"><button class="it pri" id="hpo" style="text-align:center">Continuar</button><button class="it" id="hpc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v)}}}
