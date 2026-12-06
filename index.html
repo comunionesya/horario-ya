@@ -185,6 +185,7 @@ nav button.on{color:var(--ac)}
 .ndg{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 10px 10px 12px;border-radius:14px;background:#fff7e6;border:1px solid #ffd98a}.ndg>span{font-size:24px}.ndg>div{flex:1;min-width:0;display:flex;flex-direction:column}.ndg b{font-size:14.5px}.ndg small{color:var(--mu);font-size:12.5px}
 .ndg.ndv{background:#eaf3fc;border-color:#b8d8ff}.ndg.ndr{background:#fff8dc;border-color:#ffe08a}.ndgo{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:8px 12px}.ndx{background:none;color:var(--mu);font-size:16px;padding:4px 6px}
 .hvac{background:var(--hd);border-radius:14px;padding:10px 12px;margin:4px 0 12px;display:flex;flex-direction:column;gap:4px}.hvac small{color:var(--mu);font-size:12.5px}.hvr{display:flex;gap:8px}.hvr label{flex:1;font-size:12.5px;font-weight:600;color:var(--mu);display:flex;flex-direction:column;gap:4px}.hvr .hin{margin:0}
+.hxq{font-size:.62em;font-weight:600;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -394,6 +395,7 @@ let HM=null,HDIRTY=false,HBT=null;const HMIN="2026-12";
 function hGet(){let o=null;try{o=JSON.parse(LS.get(HK())||"null")}catch(e){}if(!o||!o.m)return{v:2,ts:0,target:0,m:{}};
  if(o.v!==2){const n={v:2,ts:o.ts,target:o.target,m:{}};for(const mk in o.m){const M=o.m[mk];for(const dd in (M.d||{})){const iso=mk+"-"+dd,pk=pKey(pD(iso));n.m[pk]=n.m[pk]||{d:{}};if(M.target&&!n.m[pk].target)n.m[pk].target=M.target;n.m[pk].d[iso]=M.d[dd]}if(M.target&&!n.m[mk]){n.m[mk]={d:{},target:M.target}}}o=n;LS.set(HK(),JSON.stringify(o))}return o}
 function hPut(o){o.ts=Date.now();LS.set(HK(),JSON.stringify(o));HDIRTY=true;LS.set(HK()+"_d","1");clearTimeout(HBT);HBT=setTimeout(()=>hBackup(),45000)}
+const fhr=x=>{const r=Math.round(x),ex=Math.round(x*60)!==r*60;return r+" h"+(ex?` <span class="hxq">(${fh(x)})</span>`:"")},fhrT=x=>{const r=Math.round(x);return r+" h"+(Math.round(x*60)!==r*60?" ("+fh(x)+")":"")};
 const fh=x=>{const neg=x<0;let m=Math.round(Math.abs(x)*60),h=Math.floor(m/60);m%=60;return(neg?"-":"")+h+(m?":"+String(m).padStart(2,"0"):"")};
 const hmv=()=>{const a=$("#hhv"),b=$("#hmv");if(!a)return NaN;const H=a.value.trim(),M=b?b.value.trim():"";if(H===""&&M==="")return NaN;const h=parseInt(H||"0",10),m=parseInt(M||"0",10);if(isNaN(h)||isNaN(m)||h<0||m<0||m>59)return NaN;return h+m/60};
 const feur=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
@@ -412,9 +414,9 @@ function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)retur
 function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}{const o0=hGet(),mk0=mKey(HM),au=vacAuto(mk0);if(au!=null&&(o0.m[mk0]||{}).vac!==au&&(au||(o0.m[mk0]||{}).vac)){o0.m[mk0]=o0.m[mk0]||{d:{}};o0.m[mk0].vac=au;hPut(o0)}}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
  let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp" ${mk<=HMIN?"disabled":""}>‹</button><b id="hpk" class="hpk">${cap(MN[PS.getMonth()])} a ${cap(MN[PE.getMonth()])} <span class="hcar">▾</span><small class="hper">del 26 ${MNC[PS.getMonth()].toLowerCase()} al 25 ${MNC[PE.getMonth()].toLowerCase()} · ${PE.getFullYear()}</small></b><button id="hn">›</button></div>
-  <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fh(st.tg)} h`:""}</small></div>
+  <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fhr(st.tg)}`:""}</small></div>
   ${st.tg?`<div class="hbar"><i style="width:${pct}%"></i></div>`:""}
-  <div class="hkp"><div><small>Horas a hacer</small><b>${st.tg||st.base?fh(st.tg)+" h":"Sin poner"}</b>${st.vd?`<small class="hsub" style="text-transform:none;letter-spacing:0">🏖️ ${fh(st.base)} h − ${st.vd} día${st.vd>1?"s":""} de vacaciones (−${fh(st.vh)} h)</small>`:""}<button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
+  <div class="hkp"><div><small>Horas a hacer</small><b>${st.tg||st.base?fhr(st.tg):"Sin poner"}</b>${st.vd?`<small class="hsub" style="text-transform:none;letter-spacing:0">🏖️ ${fh(st.base)} h − ${st.vd} día${st.vd>1?"s":""} de vacaciones (−${fh(st.vh)} h)</small>`:""}<button id="htg">✏️ ${st.tg?"Cambiar":"Poner"}</button></div>
    <div><small>Precio hora extra</small><b>${st.pr?feur(st.pr):"Sin poner"}</b><button id="htg2">✏️ ${st.pr?"Cambiar":"Poner"}</button></div>
    <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b>${st.ex>0&&st.pr?`<small class="hsub">= ${feur(st.exe)}</small>`:""}</div>
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
@@ -538,9 +540,9 @@ async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],S={};
  const box=(lab,val,x,w,hl)=>{g.fillStyle=hl?RED:"#f4f5f8";g.beginPath();g.roundRect?g.roundRect(x,y,w,96,16):g.rect(x,y,w,96);g.fill();tx(lab,x+18,y+30,F(600,19),hl?"#f7dcd9":MU);tx(val,x+18,y+66,F(700,30),hl?"#fff":"#1b1f2a")};
  const bw=(W-2*M-36)/4;
  if(X){box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Precio hora",S.pr?feur(S.pr):"—",M+bw+12,bw);box("Importe horas",feur(S.he),M+2*(bw+12),bw);box("Total a cobrar",feur(S.tot),M+3*(bw+12),bw,1)}
- else{box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Horas a hacer",S.tg?fh(S.tg)+" h":"—",M+bw+12,bw);box("Horas extra",S.ex>0?fh(S.ex)+" h":"0 h",M+2*(bw+12),bw);box("Total extras",feur(S.tot),M+3*(bw+12),bw,1)}
+ else{box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Horas a hacer",S.tg?fhrT(S.tg):"—",M+bw+12,bw);box("Horas extra",S.ex>0?fh(S.ex)+" h":"0 h",M+2*(bw+12),bw);box("Total extras",feur(S.tot),M+3*(bw+12),bw,1)}
  y+=130;
- if(!X&&S.vd){tx("Vacaciones: "+S.vd+" día"+(S.vd>1?"s":"")+" → horas a hacer "+fh(S.base)+" h − "+fh(S.vh)+" h = "+fh(S.tg)+" h",M,y,F(400,22));y+=40}
+ if(!X&&S.vd){tx("Vacaciones: "+S.vd+" día"+(S.vd>1?"s":"")+" → horas a hacer "+fh(S.base)+" h − "+fh(S.vh)+" h = "+fhrT(S.tg),M,y,F(400,22));y+=40}
  if(!X&&S.ex>0){tx("Horas extra: "+fh(S.ex)+" h × "+(S.pr?feur(S.pr):"—")+" = "+feur(S.he),M,y,F(400,22));y+=40}
  if(S.x.length){tx("Extras",M,y,F(700,24),RED);y+=40;S.x.forEach(e=>{tx("• "+(e.n||"Extra"),M+10,y,F(400,22));tx(feur(+e.a||0),W-M-10,y,F(700,22),"#1b1f2a","right");y+=36})}
  tx("Generado con la app Horario Ya el "+new Date().toLocaleDateString("es-ES")+" · Horas apuntadas por el propio trabajador",W/2,H-60,F(400,17),MU,"center");
