@@ -175,13 +175,15 @@ nav button.on{color:var(--ac)}
 .pwl{text-align:left;margin:0 0 14px;padding-left:22px;line-height:1.45}.pwl li{margin:0 0 8px}.pwk{display:inline-block;background:#eef1f6;border-radius:6px;padding:0 6px;font-weight:700}.pwn{font-size:13px}.pwz .it{text-align:center!important}
 .tpo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--bd)!important}.tpo small{color:var(--mu);font-weight:500;line-height:1.35}.tpo.on{border-color:var(--ac)!important;background:#fbefee!important}
 #v-cal button.hh small{font-weight:800;color:#0d5c2a}
-.hhb{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;background:var(--hd);color:var(--fg);font-weight:700;font-size:14.5px}
+.hhbs{display:flex;gap:8px}.hhbs .hhb{flex:1}.hhb{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;background:var(--hd);color:var(--fg);font-weight:700;font-size:14.5px}
 .hhsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}.hhsum>*{min-width:0;text-align:left;background:var(--hd);border-radius:12px;padding:8px 7px;display:flex;flex-direction:column}.hhsum small{color:var(--mu);font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hhsum b{font-size:14px;white-space:nowrap}.hhsum button{border:1.5px dashed var(--ac)}.hhsum .tt{background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hhsum .tt small{color:#e4f5ea}
 .hhl{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}.hhl .pyr{font:700 13px "DM Sans";color:var(--mu);margin-top:4px}
 .hhl button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;text-align:left}
 .hhm{display:flex;flex-direction:column}.hhm b{font-size:16px}.hhm small,.hhv small{color:var(--mu);font-size:12px}.hhv{display:flex;flex-direction:column;align-items:flex-end;text-align:right}.hhv b{font-size:17px;color:#0d5c2a}.hhv u{color:var(--ac);font-weight:700;text-decoration:none}
 .hhcap{font:700 12px "DM Sans";color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}.hhy{display:flex;gap:6px;margin:0 0 10px}.hhy button{padding:6px 14px;border-radius:999px;background:var(--hd);font-weight:700}.hhy button.on{background:var(--ac);color:#fff}.hhfx{font-size:13px;color:var(--mu);margin:0 0 10px}.hhfx u{color:var(--ac);font-weight:700;text-decoration:none}
 .hhn{color:var(--mu);font-size:12.5px;text-align:center;margin:10px 0 0}
+.ndg{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 10px 10px 12px;border-radius:14px;background:#fff7e6;border:1px solid #ffd98a}.ndg>span{font-size:24px}.ndg>div{flex:1;min-width:0;display:flex;flex-direction:column}.ndg b{font-size:14.5px}.ndg small{color:var(--mu);font-size:12.5px}
+.ndg.ndv{background:#eaf3fc;border-color:#b8d8ff}.ndg.ndr{background:#fff8dc;border-color:#ffe08a}.ndgo{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:8px 12px}.ndx{background:none;color:var(--mu);font-size:16px;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -209,7 +211,7 @@ nav button.on{color:var(--ac)}
 </header>
 
 <main class="hidden" id="main">
-  <div id="tip"></div><div id="pushc"></div>
+  <div id="tip"></div><div id="pushc"></div><div id="nudge"></div>
   <section id="v-mis" class="hidden"></section>
   <section id="v-eq"></section>
   <section id="v-cal" class="hidden"></section>
@@ -277,7 +279,7 @@ function start(){$("#loading").classList.add("hidden");
  if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
- tip();pushCard();go(VIEW);hRestore().then(hCodeCheck);if(CFGA&&CFGA.form&&!LS.get("hy_push")&&!LS.get("hy_pushx")&&!LS.get("hy_wiz")&&(pushOK()||isIOS()||notChrome())){LS.set("hy_wiz","1");setTimeout(()=>{if(!$(".sheet"))pushWiz()},1800)}}
+ tip();pushCard();go(VIEW);hRestore().then(hCodeCheck);setTimeout(nudges,600);if(CFGA&&CFGA.form&&!LS.get("hy_push")&&!LS.get("hy_pushx")&&!LS.get("hy_wiz")&&(pushOK()||isIOS()||notChrome())){LS.set("hy_wiz","1");setTimeout(()=>{if(!$(".sheet"))pushWiz()},1800)}}
 
 function allNames(){const s=new Map();(D.names||[]).forEach(n=>s.set(nz(n),n));(D.days||[]).forEach(d=>d.tables.forEach(t=>t.rows.forEach(r=>{if(r.n&&r.n!=="???"&&!s.has(nz(r.n)))s.set(nz(r.n),r.n)})));return[...s.values()].sort((a,b)=>a.localeCompare(b,"es"))}
 function showPicker(){const p=$("#picker"),L=$("#plist"),q=$("#psearch");p.classList.remove("hidden");
@@ -412,7 +414,7 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
    <div><small>Precio hora extra</small><b>${st.pr?feur(st.pr):"Sin poner"}</b><button id="htg2">✏️ ${st.pr?"Cambiar":"Poner"}</button></div>
    <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b>${st.ex>0&&st.pr?`<small class="hsub">= ${feur(st.exe)}</small>`:""}</div>
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
-   <div class="hwin"><span>💶 Vas a ganar de extra</span><b>${feur(st.tot)}</b></div><button class="hhb" id="hhis">📊 Ver histórico de lo cobrado</button></div>`;
+   <div class="hwin"><span>💶 Vas a ganar de extra</span><b>${feur(st.tot)}</b></div><div class="hhbs"><button class="hhb" id="hhis">📊 Histórico</button><button class="hhb" id="hpdf">📄 PDF para administración</button></div></div>`;
  // pending suggestions
  const sug=[];
  
@@ -432,7 +434,7 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
  el.innerHTML=h;
  $("#hp").onclick=()=>{if(mk<=HMIN)return;HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
- $("#hhis").onclick=()=>hHist();$("#htg").onclick=()=>hTarget(mk);$("#hpk").onclick=()=>hPer(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
+ $("#hhis").onclick=()=>hHist();$("#hpdf").onclick=()=>hPdf();$("#htg").onclick=()=>hTarget(mk);$("#hpk").onclick=()=>hPer(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
  const ab=$("#hadd1");if(ab)ab.onclick=()=>hPick(PS,PE);
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}};
  const sb=$("#hsug");if(sb)sb.onclick=()=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};sug.forEach(iso=>{o2.m[mk].d[iso.slice(8)]={t:schedFor(iso)}});hPut(o2);vHor();toast("✅ "+sug.length+" día"+(sug.length>1?"s":"")+" apuntado"+(sug.length>1?"s":"")+". Revísalos por si saliste más tarde.")};
@@ -454,7 +456,7 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
    <div><small>Por horas</small><b class="${st.h?"hex":""}">${st.pr?feur(st.he):"—"}</b>${st.h?`<small class="hsub">${fh(st.h)} h × ${st.pr?feur(st.pr):"?"}</small>`:""}</div>
    <div><small>Días trabajados</small><b>${st.n||"—"}</b></div>
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
-  <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div><button class="hhb" id="hhis">📊 Ver histórico de lo cobrado</button></div>`;
+  <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div><div class="hhbs"><button class="hhb" id="hhis">📊 Histórico</button><button class="hhb" id="hpdf">📄 PDF para administración</button></div></div>`;
  const XL=xList(o,st.wk);
  h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
  let nrec=0;for(let i=0;i<7;i++){const dt=addD(mon,i),iso=isoOf(dt),rec=A[iso];if(!rec)continue;nrec++;const fut=iso>tI;
@@ -465,7 +467,7 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">Estás como <b>Extra</b>: se cuentan todas las horas de lunes a domingo. Puedes cambiarlo pulsando tu nombre (arriba a la derecha).<br>🔒 Tus horas y notas son privadas: solo las ves tú.</div>`;
  el.innerHTML=h;
  $("#hp").onclick=()=>{if(first)return;HW=addD(HW,-7);vHorX()};$("#hn").onclick=()=>{HW=addD(HW,7);vHorX()};
- $("#hhis").onclick=()=>hHist();$("#hpk").onclick=()=>hWPer(mon);$("#htg2").onclick=()=>hPrice();$("#xadd").onclick=()=>hX(st.wk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(st.wk,b.dataset.x));
+ $("#hhis").onclick=()=>hHist();$("#hpdf").onclick=()=>hPdf();$("#hpk").onclick=()=>hWPer(mon);$("#htg2").onclick=()=>hPrice();$("#xadd").onclick=()=>hX(st.wk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(st.wk,b.dataset.x));
  $("#hadd1").onclick=()=>hPick(mon,sun);el.querySelectorAll(".hrw[data-d]").forEach(b=>b.onclick=()=>hEdit(b.dataset.d));
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}}}
 function hWPer(cur){const o=hGet(),now=wMon(new Date()),s=document.createElement("div");s.className="sheet";const L=[];for(let d=addD(now,7);isoOf(d)>=XMIN;d=addD(d,-7))L.push(d);
@@ -483,6 +485,64 @@ function hTipo(){const o=hGet(),t=o.tipo==="extra"?"extra":"fijo",s=document.cre
   <button class="it" data-t="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-t]");if(e.target===s||b&&b.dataset.t==="x"){s.remove();return}if(!b)return;const o2=hGet();o2.tipo=b.dataset.t;hPut(o2);s.remove();HW=null;HM=null;if(VIEW==="hor")vHor();toast(o2.tipo==="extra"?"⭐ Ahora estás como Extra: horas por semana, todas se cobran":"🏠 Ahora estás como Fijo: horas por mes del 26 al 25")}}
+/* ---------- Avisos suaves: recordatorio de horas y cuenta atrás (1 vez al día) ---------- */
+function nudges(){const el=$("#nudge");if(!el||!D||!ME)return;const t=new Date(),tI=isoOf(t);let h="";
+ // Recordatorio de horas: solo si ya usa «Mis horas», solo por AYER y solo hasta que lo apunte o lo descarte
+ try{const o=hGet();if(Object.keys(o.m||{}).length){const y=isoOf(addD(t,-1)),day=(D.days||[]).find(x=>x.iso===y),A=allDays(o);
+  if(day&&myRows(day).some(x=>segs(x.r).length)&&!A[y]&&LS.get("hy_nh")!==y){const dy=pD(y);
+   h+=`<div class="ndg"><span>⏰</span><div><b>Ayer trabajaste</b><small>¿Apuntas tus horas del ${DL[dy.getDay()]} ${dy.getDate()}?</small></div><button class="ndgo" data-n="h" data-d="${y}">Apuntar</button><button class="ndx" data-n="hx" data-d="${y}" aria-label="Cerrar">✕</button></div>`}}}catch(e){}
+ // Cuenta atrás: vacaciones o rotativo, una vez al día
+ try{if(LS.get("hy_cd")!==tI){const mine=((D.cal||{})[ME]||[]).filter(e=>(e[1]==="V"||e[1]==="R")&&e[0]>tI).sort((a,b)=>a[0].localeCompare(b[0]));const nx=mine[0];
+  if(nx){const n=Math.round((pD(nx[0])-pD(tI))/864e5);if(n<=14){LS.set("hy_cd",tI);const v=nx[1]==="V";
+   h+=`<div class="ndg ${v?"ndv":"ndr"}"><span>${v?"🏖️":"🔄"}</span><div><b>${n===1?"¡Mañana":"Faltan "+n+" días para"} ${v?"tus vacaciones":"tu rotativo"}${n===1?"!":""}</b><small>${v?"Empiezan":"Es"} el ${DL[pD(nx[0]).getDay()]} ${pD(nx[0]).getDate()} de ${MN[pD(nx[0]).getMonth()]}</small></div><button class="ndx" data-n="cx" aria-label="Cerrar">✕</button></div>`}}}}catch(e){}
+ el.innerHTML=h;
+ el.onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=b.dataset.n;
+  if(n==="h"){LS.set("hy_nh",b.dataset.d);b.closest(".ndg").remove();go("hor");hEdit(b.dataset.d);return}
+  if(n==="hx")LS.set("hy_nh",b.dataset.d);b.closest(".ndg").remove()}}
+/* ---------- Resumen de horas en PDF (para administración) ---------- */
+function jpgPdf(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+ const n=pages.length,objs=3+n*3;push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");const obj=(i,body)=>{offs[i]=len;push(i+" 0 obj\n");body();push("\nendobj\n")};
+ obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));obj(2,()=>push("<< /Type /Pages /Kids ["+pages.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] /Count "+n+" >>"));
+ pages.forEach((p,i)=>{const a=3+i*3,W=595.28,H=841.89,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(a,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`));
+  obj(a+1,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push("\nendstream")});
+  obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
+ const xr=len;push("xref\n0 "+(objs)+"\n0000000000 65535 f \n");for(let i=1;i<objs;i++)push(String(offs[i]).padStart(10,"0")+" 00000 n \n");push("trailer\n<< /Size "+objs+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+ return new Blob(parts,{type:"application/pdf"})}
+async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],S={};
+ if(X){const mon=HW||wMon(new Date());PS=mon;PE=addD(mon,6);title="Semana del "+fdd(PS)+" al "+fdd(PE)+" "+PE.getFullYear();sub="Extra · Se cobra la semana del "+fdd(addD(mon,7));const st=weekStats(o,mon);S={h:st.h,pr:st.pr,he:st.he,x:xList(o,st.wk),tot:st.tot}}
+ else{const mk=mKey(HM||new Date());[PS,PE]=pRange(mk);title=cap(MN[PS.getMonth()])+" a "+cap(MN[PE.getMonth()])+" "+PE.getFullYear();sub="Fijo · del 26 de "+MN[PS.getMonth()]+" al 25 de "+MN[PE.getMonth()];const st=monthStats(o,mk);S={h:st.h,tg:st.tg,ex:st.ex,pr:st.pr,he:st.exe,x:xList(o,mk),tot:st.tot}}
+ const A=allDays(o);for(let d=new Date(PS);d<=PE;d=addD(d,1)){const r=A[isoOf(d)];if(r&&dayHours(r)>0)rowsD.push([d,r])}
+ toast("📄 Preparando el PDF…");
+ const W=1240,H=1754,M=90,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="middle";
+ const F=(w,s)=>`${w} ${s}px "DM Sans",Arial,sans-serif`,tx=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||"#1b1f2a";g.textAlign=al||"left";g.fillText(t,x,y)},RED="#9b2c23",MU="#6b7280",LN="#e5e7eb";
+ try{await document.fonts.load(F(700,30));await document.fonts.load(F(400,22))}catch(e){}
+ try{const im=new Image();im.src="logo.png";await im.decode();const lh=110,lw=im.width*lh/im.height;g.drawImage(im,M,M-10,lw,lh)}catch(e){}
+ tx("Resumen de horas",W-M,M+12,F(700,40),RED,"right");tx(ME,W-M,M+62,F(700,30),"#1b1f2a","right");
+ g.fillStyle=RED;g.fillRect(M,M+125,W-2*M,4);
+ tx(title,M,M+180,F(700,32));tx(sub,M,M+222,F(400,22),MU);
+ // tabla
+ let y=M+285;const cx=[M+10,M+240,M+700,W-M-10];g.fillStyle="#f6f1f0";g.fillRect(M,y-24,W-2*M,48);
+ tx("Fecha",cx[0],y,F(700,21),RED);tx("Día",cx[1],y,F(700,21),RED);tx("Entrada – salida",cx[2]-200,y,F(700,21),RED);tx("Horas",cx[3],y,F(700,21),RED,"right");y+=48;
+ const rh=Math.min(40,Math.floor((H-y-520)/Math.max(1,rowsD.length)));
+ rowsD.forEach(([d,r],i)=>{if(i%2){g.fillStyle="#fafafa";g.fillRect(M,y-rh/2,W-2*M,rh)}const fs=Math.min(22,rh-12);
+  tx(p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(),cx[0],y,F(400,fs));tx(cap(DL[d.getDay()]),cx[1],y,F(400,fs));
+  tx(r.t&&r.t.length?r.t.map(([a,b])=>tfm(a)+" – "+tfm(b)).join("   ·   "):"Total del día",cx[2]-200,y,F(400,fs),r.t&&r.t.length?"#1b1f2a":MU);tx(fh(dayHours(r))+" h",cx[3],y,F(700,fs),"#1b1f2a","right");y+=rh});
+ if(!rowsD.length){tx("No hay horas apuntadas en este periodo.",M+10,y+10,F(400,22),MU);y+=50}
+ g.fillStyle=LN;g.fillRect(M,y-rh/2+4,W-2*M,2);y+=30;
+ // resumen
+ const box=(lab,val,x,w,hl)=>{g.fillStyle=hl?RED:"#f4f5f8";g.beginPath();g.roundRect?g.roundRect(x,y,w,96,16):g.rect(x,y,w,96);g.fill();tx(lab,x+18,y+30,F(600,19),hl?"#f7dcd9":MU);tx(val,x+18,y+66,F(700,30),hl?"#fff":"#1b1f2a")};
+ const bw=(W-2*M-36)/4;
+ if(X){box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Precio hora",S.pr?feur(S.pr):"—",M+bw+12,bw);box("Importe horas",feur(S.he),M+2*(bw+12),bw);box("Total a cobrar",feur(S.tot),M+3*(bw+12),bw,1)}
+ else{box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Horas a hacer",S.tg?fh(S.tg)+" h":"—",M+bw+12,bw);box("Horas extra",S.ex>0?fh(S.ex)+" h":"0 h",M+2*(bw+12),bw);box("Total extras",feur(S.tot),M+3*(bw+12),bw,1)}
+ y+=130;
+ if(!X&&S.ex>0){tx("Horas extra: "+fh(S.ex)+" h × "+(S.pr?feur(S.pr):"—")+" = "+feur(S.he),M,y,F(400,22));y+=40}
+ if(S.x.length){tx("Extras",M,y,F(700,24),RED);y+=40;S.x.forEach(e=>{tx("• "+(e.n||"Extra"),M+10,y,F(400,22));tx(feur(+e.a||0),W-M-10,y,F(700,22),"#1b1f2a","right");y+=36})}
+ tx("Generado con la app Horario Ya el "+new Date().toLocaleDateString("es-ES")+" · Horas apuntadas por el propio trabajador",W/2,H-60,F(400,17),MU,"center");
+ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)),jpg=new Uint8Array(await bl.arrayBuffer()),pdf=jpgPdf([{jpg,w:W,h:H}]);
+ const fn="Horas_"+nz(ME).replace(/[^a-z0-9]+/g,"_")+"_"+(X?"semana_"+isoOf(PS):isoOf(PE).slice(0,7))+".pdf",file=new File([pdf],fn,{type:"application/pdf"});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Resumen de horas · "+ME});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const u=URL.createObjectURL(pdf),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("📄 PDF descargado")}
 /* ---------- Histórico de lo cobrado (mes a mes) ---------- */
 let HHY=null;
 function nomFor(o,k){const N=o.nom||{};if(k in N)return N[k]==null?null:+N[k];const F=o.nomf;return F&&k>=F.from?+F.a:null}
