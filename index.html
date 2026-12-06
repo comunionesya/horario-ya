@@ -175,6 +175,12 @@ nav button.on{color:var(--ac)}
 .pwl{text-align:left;margin:0 0 14px;padding-left:22px;line-height:1.45}.pwl li{margin:0 0 8px}.pwk{display:inline-block;background:#eef1f6;border-radius:6px;padding:0 6px;font-weight:700}.pwn{font-size:13px}.pwz .it{text-align:center!important}
 .tpo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--bd)!important}.tpo small{color:var(--mu);font-weight:500;line-height:1.35}.tpo.on{border-color:var(--ac)!important;background:#fbefee!important}
 #v-cal button.hh small{font-weight:800;color:#0d5c2a}
+.hhb{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;background:var(--hd);color:var(--fg);font-weight:700;font-size:14.5px}
+.hhsum{display:flex;gap:8px;margin:0 0 12px}.hhsum div{flex:1;background:var(--hd);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.hhsum small{color:var(--mu);font-weight:600;font-size:12px}.hhsum b{font-size:17px}.hhsum .tt{background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff}.hhsum .tt small{color:#e4f5ea}
+.hhl{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}.hhl .pyr{font:700 13px "DM Sans";color:var(--mu);margin-top:4px}
+.hhl button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;text-align:left}
+.hhm{display:flex;flex-direction:column}.hhm b{font-size:16px}.hhm small,.hhv small{color:var(--mu);font-size:12px}.hhv{display:flex;flex-direction:column;align-items:flex-end;text-align:right}.hhv b{font-size:17px;color:#0d5c2a}.hhv u{color:var(--ac);font-weight:700;text-decoration:none}
+.hhn{color:var(--mu);font-size:12.5px;text-align:center;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -405,7 +411,7 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
    <div><small>Precio hora extra</small><b>${st.pr?feur(st.pr):"Sin poner"}</b><button id="htg2">✏️ ${st.pr?"Cambiar":"Poner"}</button></div>
    <div><small>${st.ex>0?"Horas extra":"Te faltan"}</small><b class="${st.ex>0?"hex":""}">${st.tg?(st.ex>0?"+"+fh(st.ex)+" h":fh(st.left)+" h"):"—"}</b>${st.ex>0&&st.pr?`<small class="hsub">= ${feur(st.exe)}</small>`:""}</div>
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
-   <div class="hwin"><span>💶 Vas a ganar de extra</span><b>${feur(st.tot)}</b></div></div>`;
+   <div class="hwin"><span>💶 Vas a ganar de extra</span><b>${feur(st.tot)}</b></div><button class="hhb" id="hhis">📊 Ver histórico de lo cobrado</button></div>`;
  // pending suggestions
  const sug=[];
  
@@ -425,7 +431,7 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">🔒 Tus horas y notas son privadas: solo las ves tú. Se guardan en el móvil y con una copia cifrada con tu código.</div>`;
  el.innerHTML=h;
  $("#hp").onclick=()=>{if(mk<=HMIN)return;HM=new Date(HM.getFullYear(),HM.getMonth()-1,1);vHor()};$("#hn").onclick=()=>{HM=new Date(HM.getFullYear(),HM.getMonth()+1,1);vHor()};
- $("#htg").onclick=()=>hTarget(mk);$("#hpk").onclick=()=>hPer(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
+ $("#hhis").onclick=()=>hHist();$("#htg").onclick=()=>hTarget(mk);$("#hpk").onclick=()=>hPer(mk);$("#xadd").onclick=()=>hX(mk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(mk,b.dataset.x));$("#htg2").onclick=()=>hTarget(mk,1);
  const ab=$("#hadd1");if(ab)ab.onclick=()=>hPick(PS,PE);
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}};
  const sb=$("#hsug");if(sb)sb.onclick=()=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};sug.forEach(iso=>{o2.m[mk].d[iso.slice(8)]={t:schedFor(iso)}});hPut(o2);vHor();toast("✅ "+sug.length+" día"+(sug.length>1?"s":"")+" apuntado"+(sug.length>1?"s":"")+". Revísalos por si saliste más tarde.")};
@@ -447,7 +453,7 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
    <div><small>Por horas</small><b class="${st.h?"hex":""}">${st.pr?feur(st.he):"—"}</b>${st.h?`<small class="hsub">${fh(st.h)} h × ${st.pr?feur(st.pr):"?"}</small>`:""}</div>
    <div><small>Días trabajados</small><b>${st.n||"—"}</b></div>
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
-  <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div></div>`;
+  <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div><button class="hhb" id="hhis">📊 Ver histórico de lo cobrado</button></div>`;
  const XL=xList(o,st.wk);
  h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
  let nrec=0;for(let i=0;i<7;i++){const dt=addD(mon,i),iso=isoOf(dt),rec=A[iso];if(!rec)continue;nrec++;const fut=iso>tI;
@@ -458,7 +464,7 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
  h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">Estás como <b>Extra</b>: se cuentan todas las horas de lunes a domingo. Puedes cambiarlo pulsando tu nombre (arriba a la derecha).<br>🔒 Tus horas y notas son privadas: solo las ves tú.</div>`;
  el.innerHTML=h;
  $("#hp").onclick=()=>{if(first)return;HW=addD(HW,-7);vHorX()};$("#hn").onclick=()=>{HW=addD(HW,7);vHorX()};
- $("#hpk").onclick=()=>hWPer(mon);$("#htg2").onclick=()=>hPrice();$("#xadd").onclick=()=>hX(st.wk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(st.wk,b.dataset.x));
+ $("#hhis").onclick=()=>hHist();$("#hpk").onclick=()=>hWPer(mon);$("#htg2").onclick=()=>hPrice();$("#xadd").onclick=()=>hX(st.wk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(st.wk,b.dataset.x));
  $("#hadd1").onclick=()=>hPick(mon,sun);el.querySelectorAll(".hrw[data-d]").forEach(b=>b.onclick=()=>hEdit(b.dataset.d));
  const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}}}
 function hWPer(cur){const o=hGet(),now=wMon(new Date()),s=document.createElement("div");s.className="sheet";const L=[];for(let d=addD(now,7);isoOf(d)>=XMIN;d=addD(d,-7))L.push(d);
@@ -476,6 +482,29 @@ function hTipo(){const o=hGet(),t=o.tipo==="extra"?"extra":"fijo",s=document.cre
   <button class="it" data-t="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-t]");if(e.target===s||b&&b.dataset.t==="x"){s.remove();return}if(!b)return;const o2=hGet();o2.tipo=b.dataset.t;hPut(o2);s.remove();HW=null;HM=null;if(VIEW==="hor")vHor();toast(o2.tipo==="extra"?"⭐ Ahora estás como Extra: horas por semana, todas se cobran":"🏠 Ahora estás como Fijo: horas por mes del 26 al 25")}}
+/* ---------- Histórico de lo cobrado (mes a mes) ---------- */
+function histList(o){const now=new Date(),L=[];
+ if(isX(o)){const by={};for(let d=pD(XMIN);d<=addD(wMon(now),7);d=addD(d,7)){const st=weekStats(o,d),pk=mKey(addD(d,7));by[pk]=by[pk]||{k:pk,ex:0,h:0,n:0};by[pk].ex+=st.tot;by[pk].h+=st.h;by[pk].n++}
+  Object.values(by).forEach(x=>{const [y,m]=x.k.split("-").map(Number);x.lab=cap(MN[m-1]);x.y=y;x.sub=fh(x.h)+" h trabajadas";L.push(x)})}
+ else{const cur=pKey(now),[cy,cm]=cur.split("-").map(Number);for(let d=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);d<=new Date(cy,cm-1,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=mKey(d),st=monthStats(o,k),[PS,PE]=pRange(k);L.push({k,ex:st.tot,h:st.h,lab:cap(MN[d.getMonth()]),y:d.getFullYear(),sub:"del 26 "+MNC[PS.getMonth()].toLowerCase()+" al 25 "+MNC[PE.getMonth()].toLowerCase()})}}
+ const N=o.nom||{};L.forEach(x=>{x.nom=N[x.k]!=null?+N[x.k]:null;x.tot=x.ex+(x.nom||0)});return L.sort((a,b)=>b.k.localeCompare(a.k))}
+function hHist(){const o=hGet(),L=histList(o),old=$("#hhs");if(old)old.remove();const s=document.createElement("div");s.className="sheet";s.id="hhs";
+ const tEx=L.reduce((a,x)=>a+x.ex,0),tN=L.reduce((a,x)=>a+(x.nom||0),0),anyN=L.some(x=>x.nom!=null);let yr=null;
+ s.innerHTML=`<div><h3>📊 Histórico de lo cobrado</h3>
+  <div class="hhsum"><div><small>⭐ Extras</small><b>${feur(tEx)}</b></div>${anyN?`<div><small>💼 Nóminas</small><b>${feur(tN)}</b></div><div class="tt"><small>Total</small><b>${feur(tEx+tN)}</b></div>`:""}</div>
+  <div class="hhl">${L.map(x=>{const hd=x.y!==yr?`<div class="pyr">${x.y}</div>`:"";yr=x.y;return hd+`<button data-k="${x.k}"><span class="hhm"><b>${x.lab}</b><small>${x.sub}</small></span><span class="hhv"><b>${feur(x.tot)}</b><small>${x.nom!=null?`💼 ${feur(x.nom)} · ⭐ ${feur(x.ex)}`:`⭐ extras · <u>+ nómina</u>`}</small></span></button>`}).join("")}</div>
+  <p class="hhn">La nómina es opcional: toca un mes para apuntarla. Solo se ve aquí.</p>
+  <button class="it" id="hhc" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
+ document.body.appendChild(s);
+ s.onclick=e=>{if(e.target===s||e.target.id==="hhc"){s.remove();return}const b=e.target.closest("button[data-k]");if(b)hNom(b.dataset.k,L.find(x=>x.k===b.dataset.k))}}
+function hNom(k,x){const o=hGet(),cur=(o.nom||{})[k],s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
+ s.innerHTML=`<div><h3>💼 Nómina de ${x.lab.toLowerCase()} ${x.y}</h3><p style="margin:0 0 12px;color:var(--mu)">Lo que te ingresan de nómina ese mes (sin contar los extras, que ya se suman solos: ${feur(x.ex)}).</p>
+  <label class="hlb">Nómina (€)</label><input id="hnv" class="hin" inputmode="decimal" placeholder="Ej. 1380" value="${cur!=null?String(cur).replace(".",","):""}">
+  <button class="it pri" id="hns" style="text-align:center">Guardar</button>${cur!=null?`<button class="it" id="hnd" style="text-align:center;color:#c62828">Quitar la nómina de este mes</button>`:""}<button class="it" id="hnc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);setTimeout(()=>$("#hnv").focus(),50);
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="hnc"){s.remove();return}const o2=hGet();o2.nom=o2.nom||{};
+  if(t.id==="hnd"){delete o2.nom[k];hPut(o2);s.remove();hHist();toast("Nómina quitada");return}
+  if(t.id!=="hns")return;const v=parseFloat(($("#hnv").value||"").trim().replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));if(!(v>=0)){$("#hnv").focus();return}o2.nom[k]=v;hPut(o2);s.remove();hHist();toast("✅ Nómina guardada: "+feur(v))}}
 function hPick(PS,PE){const s=document.createElement("div");s.className="sheet";const t=new Date(),def=t<PS?PS:t>PE?PE:t;
  s.innerHTML=`<div><h3>¿Qué día quieres apuntar?</h3><input type="date" id="hpd" class="hin" min="${isoOf(PS)}" max="${isoOf(PE)}" value="${isoOf(def)}"><button class="it pri" id="hpo" style="text-align:center">Continuar</button><button class="it" id="hpc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v)}}}
