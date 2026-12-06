@@ -173,6 +173,7 @@ nav button.on{color:var(--ac)}
 .pwz{text-align:center}.pwz h3{margin:6px 0 6px}.pwz p{margin:0 0 12px;color:var(--mu);line-height:1.4}.pwi{font-size:46px;line-height:1;margin:8px 0 4px}.pws{animation:pwsp 1.2s linear infinite}@keyframes pwsp{to{transform:rotate(360deg)}}
 .pwb{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.pwb b{width:22px;height:2px;background:#dde2ec}.pwb span{width:28px;height:28px;border-radius:50%;background:#eef1f6;color:var(--mu);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;position:relative}.pwb span i{color:var(--mu);position:absolute;top:31px;font-style:normal;font-size:10px;font-weight:600;white-space:nowrap}.pwb span.on{background:var(--ac);color:#fff}.pwb span.ok{background:#2e7d32;color:#fff}.pwb{padding-bottom:14px}
 .pwl{text-align:left;margin:0 0 14px;padding-left:22px;line-height:1.45}.pwl li{margin:0 0 8px}.pwk{display:inline-block;background:#eef1f6;border-radius:6px;padding:0 6px;font-weight:700}.pwn{font-size:13px}.pwz .it{text-align:center!important}
+.tpo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--bd)!important}.tpo small{color:var(--mu);font-weight:500;line-height:1.35}.tpo.on{border-color:var(--ac)!important;background:#fbefee!important}
 </style>
 </head>
 <body>
@@ -394,7 +395,7 @@ function pRange(pk){const [y,m]=pk.split("-").map(Number);return[new Date(y,m-2,
 const cap=x=>x[0].toUpperCase()+x.slice(1),fdm=d=>d.getDate()+" "+MNC[d.getMonth()].toLowerCase();
 function monthStats(o,mk){const M=o.m[mk]||{d:{}},tg=+(M.target||o.target||0),days=M.d||{};let h=0,n=0;for(const k in days){h+=dayHours(days[k]);if(dayHours(days[k])>0)n++}const e=xList(o,mk).reduce((a,x)=>a+(+x.a||0),0);const pr=+(M.price!=null?M.price:(o.price||0)),ex=tg?Math.max(0,h-tg):0;return{h,e,tg,n,ex,pr,exe:ex*pr,tot:ex*pr+e,left:tg?Math.max(0,tg-h):0}}
 function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
-function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
+function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
  let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp" ${mk<=HMIN?"disabled":""}>‹</button><b id="hpk" class="hpk">${cap(MN[PS.getMonth()])} a ${cap(MN[PE.getMonth()])} <span class="hcar">▾</span><small class="hper">del 26 ${MNC[PS.getMonth()].toLowerCase()} al 25 ${MNC[PE.getMonth()].toLowerCase()} · ${PE.getFullYear()}</small></b><button id="hn">›</button></div>
   <div class="hbig"><span>${fh(st.h)}</span><small> h hechas${st.tg?` de ${fh(st.tg)} h`:""}</small></div>
@@ -429,21 +430,66 @@ function vHor(){const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).s
  const sb=$("#hsug");if(sb)sb.onclick=()=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};sug.forEach(iso=>{o2.m[mk].d[iso.slice(8)]={t:schedFor(iso)}});hPut(o2);vHor();toast("✅ "+sug.length+" día"+(sug.length>1?"s":"")+" apuntado"+(sug.length>1?"s":"")+". Revísalos por si saliste más tarde.")};
  el.querySelectorAll(".hrw[data-d]").forEach(b=>b.onclick=()=>hEdit(b.dataset.d));
  el.querySelectorAll(".hrw[data-m]").forEach(b=>b.onclick=()=>{const [yy,mm]=b.dataset.m.split("-");HM=new Date(+yy,+mm-1,1);vHor();window.scrollTo(0,0)})}
+/* ---------- Mis horas: modo EXTRA (semana lunes–domingo, todas las horas se cobran) ---------- */
+const XMIN="2026-11-23";let HW=null;
+const isX=o=>(o||hGet()).tipo==="extra";
+function wMon(dt){const d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d}
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+function allDays(o){const A={};for(const k in o.m){const d=(o.m[k]||{}).d||{};for(const iso in d)A[iso]=d[iso]}return A}
+function weekStats(o,mon){const A=allDays(o),wk="w"+isoOf(mon);let h=0,n=0;for(let i=0;i<7;i++){const r=A[isoOf(addD(mon,i))];const x=dayHours(r);if(x>0){h+=x;n++}}
+ const e=xList(o,wk).reduce((a,x)=>a+(+x.a||0),0),pr=+(o.price||0);return{h,n,e,pr,he:h*pr,tot:h*pr+e,wk}}
+const fdd=d=>d.getDate()+" "+MNC[d.getMonth()].toLowerCase();
+function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o=hGet(),mon=HW,sun=addD(mon,6),pay=addD(mon,7),st=weekStats(o,mon),A=allDays(o),tI=isoOf(now),first=isoOf(mon)<=XMIN;
+ let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp" ${first?"disabled":""}>‹</button><b id="hpk" class="hpk">Semana del ${fdd(mon)} al ${fdd(sun)} <span class="hcar">▾</span><small class="hper">💶 Se cobra la semana del ${fdd(pay)}</small></b><button id="hn">›</button></div>
+  <div class="hbig"><span>${fh(st.h)}</span><small> h trabajadas</small></div>
+  <div class="hkp"><div><small>Precio hora</small><b>${st.pr?feur(st.pr):"Sin poner"}</b><button id="htg2">✏️ ${st.pr?"Cambiar":"Poner"}</button></div>
+   <div><small>Por horas</small><b class="${st.h?"hex":""}">${st.pr?feur(st.he):"—"}</b>${st.h?`<small class="hsub">${fh(st.h)} h × ${st.pr?feur(st.pr):"?"}</small>`:""}</div>
+   <div><small>Días trabajados</small><b>${st.n||"—"}</b></div>
+   <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
+  <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div></div>`;
+ const XL=xList(o,st.wk);
+ h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
+ let nrec=0;for(let i=0;i<7;i++){const dt=addD(mon,i),iso=isoOf(dt),rec=A[iso];if(!rec)continue;nrec++;const fut=iso>tI;
+  const mid=`<b class="hv">${fh(dayHours(rec))} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`;
+  h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${dt.getDate()}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
+ if(!nrec)h+=`<div class="empty" style="padding:22px 10px">Todavía no has apuntado horas esta semana.</div>`;h+=`</div>`;
+ if(!Object.keys(o.m).length&&CFGA&&CFGA.form)h+=`<div class="card" style="padding:14px 16px"><b>¿Has cambiado de móvil?</b><div style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Si ya tenías horas apuntadas en otro móvil, puedes recuperarlas.</div><button class="reqb" id="hrec" style="margin:0">↩️ Recuperar mis horas</button></div>`;
+ h+=`<div style="color:var(--mu);font-size:12.5px;text-align:center;margin:6px 10px 0">Estás como <b>Extra</b>: se cuentan todas las horas de lunes a domingo. Puedes cambiarlo pulsando tu nombre (arriba a la derecha).<br>🔒 Tus horas y notas son privadas: solo las ves tú.</div>`;
+ el.innerHTML=h;
+ $("#hp").onclick=()=>{if(first)return;HW=addD(HW,-7);vHorX()};$("#hn").onclick=()=>{HW=addD(HW,7);vHorX()};
+ $("#hpk").onclick=()=>hWPer(mon);$("#htg2").onclick=()=>hPrice();$("#xadd").onclick=()=>hX(st.wk,null);el.querySelectorAll(".hrw[data-x]").forEach(b=>b.onclick=()=>hX(st.wk,b.dataset.x));
+ $("#hadd1").onclick=()=>hPick(mon,sun);el.querySelectorAll(".hrw[data-d]").forEach(b=>b.onclick=()=>hEdit(b.dataset.d));
+ const rc=$("#hrec");if(rc)rc.onclick=async()=>{rc.disabled=true;try{const e=CFGA.e,fd=new URLSearchParams();fd.append(e.n,ME);fd.append(e.c,LS.get("hy_code")||"");fd.append(e.f,isoOf(new Date()));fd.append(e.t,"");fd.append(e.r,"RESTAURAR");fd.append(e.m,"-");await fetch(CFGA.form,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.toString()});toast("📨 Pedido. Tus horas volverán a aparecer cuando se actualice la app (puede tardar un rato).")}catch(x){toast("No se pudo enviar. Comprueba la conexión.");rc.disabled=false}}}
+function hWPer(cur){const o=hGet(),now=wMon(new Date()),s=document.createElement("div");s.className="sheet";const L=[];for(let d=addD(now,7);isoOf(d)>=XMIN;d=addD(d,-7))L.push(d);
+ s.innerHTML=`<div><h3>¿Qué semana quieres ver?</h3><div class="pgrid">${L.map(d=>{const st=weekStats(o,d),k=isoOf(d);return`<button data-k="${k}" class="${k===isoOf(cur)?"on":""}${k===isoOf(now)?" now":""}"><b>${fdd(d)} – ${fdd(addD(d,6))}</b><small>${st.h?fh(st.h)+" h"+(st.tot?" · "+feur(st.tot):""):k===isoOf(now)?"Semana actual":"—"}</small></button>`}).join("")}</div><button class="it" id="pgc" style="background:none;text-align:center;color:var(--mu);margin-top:8px">Cerrar</button></div>`;
+ document.body.appendChild(s);const on=s.querySelector(".pgrid .on");if(on)on.scrollIntoView({block:"center"});
+ s.onclick=e=>{if(e.target===s||e.target.id==="pgc"){s.remove();return}const b=e.target.closest("button[data-k]");if(!b)return;HW=pD(b.dataset.k);s.remove();vHorX();window.scrollTo(0,0)}}
+function hPrice(){const o=hGet(),s=document.createElement("div");s.className="sheet";
+ s.innerHTML=`<div><h3>💶 Precio de la hora</h3><label class="hlb">€ por hora</label><input id="htp" class="hin" inputmode="decimal" placeholder="€ por hora" value="${o.price?String(o.price).replace(".",","):""}"><button class="it pri" id="hts" style="text-align:center">Guardar</button><button class="it" id="htc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);setTimeout(()=>$("#htp").focus(),50);
+ s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const pv=parseFloat(($("#htp").value||"").replace(",","."));if(!(pv>=0)){$("#htp").focus();return}const o2=hGet();o2.price=pv;hPut(o2);s.remove();vHor();toast("✅ Precio guardado: "+feur(pv)+"/h")}}
+function hTipo(){const o=hGet(),t=o.tipo==="extra"?"extra":"fijo",s=document.createElement("div");s.className="sheet";
+ s.innerHTML=`<div><h3>💼 ¿Cómo trabajas?</h3><p style="margin:0 0 12px;color:var(--mu)">Así «Mis horas» se calcula a tu manera.</p>
+  <button class="it tpo${t==="fijo"?" on":""}" data-t="fijo"><b>🏠 Fijo</b><small>Mes del 26 al 25. Pones las horas que debes hacer y se calculan las horas extra.</small></button>
+  <button class="it tpo${t==="extra"?" on":""}" data-t="extra"><b>⭐ Extra</b><small>Semana de lunes a domingo. Todas las horas se cobran y se pagan la semana siguiente.</small></button>
+  <button class="it" data-t="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
+ document.body.appendChild(s);
+ s.onclick=e=>{const b=e.target.closest("button[data-t]");if(e.target===s||b&&b.dataset.t==="x"){s.remove();return}if(!b)return;const o2=hGet();o2.tipo=b.dataset.t;hPut(o2);s.remove();HW=null;HM=null;if(VIEW==="hor")vHor();toast(o2.tipo==="extra"?"⭐ Ahora estás como Extra: horas por semana, todas se cobran":"🏠 Ahora estás como Fijo: horas por mes del 26 al 25")}}
 function hPick(PS,PE){const s=document.createElement("div");s.className="sheet";const t=new Date(),def=t<PS?PS:t>PE?PE:t;
  s.innerHTML=`<div><h3>¿Qué día quieres apuntar?</h3><input type="date" id="hpd" class="hin" min="${isoOf(PS)}" max="${isoOf(PE)}" value="${isoOf(def)}"><button class="it pri" id="hpo" style="text-align:center">Continuar</button><button class="it" id="hpc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v)}}}
-function xList(o,mk){const L=((o.m[mk]||{}).x||[]).map(x=>Object.assign({},x,{fx:0}));(o.fx||[]).forEach(f=>{if(f.from<=mk&&(!f.to||mk<=f.to))L.push(Object.assign({},f,{fx:1}))});return L}
+function xList(o,mk){const L=((o.m[mk]||{}).x||[]).map(x=>Object.assign({},x,{fx:0}));if(mk[0]==="w")return L;(o.fx||[]).forEach(f=>{if(f.from<=mk&&(!f.to||mk<=f.to))L.push(Object.assign({},f,{fx:1}))});return L}
 function prevK(mk){const [y,m]=mk.split("-").map(Number),d=new Date(y,m-2,1);return mKey(d)}
 function hX(mk,id){const o=hGet(),cur=id?xList(o,mk).find(x=>x.id===id):null,s=document.createElement("div");s.className="sheet";
  s.innerHTML=`<div><h3>${cur?"Extra":"Añadir extra"}</h3><label class="hlb">Observación</label><input id="xn" class="hin" maxlength="80" placeholder="Observación" value="${eh(cur?cur.n:"")}">
   <label class="hlb">Importe (€)</label><input id="xa" class="hin" inputmode="decimal" placeholder="€" value="${cur?String(cur.a).replace(".",","):""}">
-  <label class="hchk"><input type="checkbox" id="xf" ${cur&&cur.fx?"checked":""}> 📌 Fijo: sumarlo todos los meses</label>
+  ${mk[0]==="w"?"":`<label class="hchk"><input type="checkbox" id="xf" ${cur&&cur.fx?"checked":""}> 📌 Fijo: sumarlo todos los meses</label>`}
   <button class="it pri" id="xs" style="text-align:center">Guardar</button>${cur?`<button class="it" id="xd" style="text-align:center;color:#c62828">${cur.fx?"Quitar a partir de este mes":"Borrar"}</button>`:""}<button class="it" id="xc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);setTimeout(()=>{if(!cur)$("#xn").focus()},50);
  s.onclick=e=>{const t=e.target;if(t===s||t.id==="xc"){s.remove();return}const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].x=o2.m[mk].x||[];o2.fx=o2.fx||[];
   const rmFrom=()=>{if(!cur)return;if(cur.fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from>=mk)o2.fx=o2.fx.filter(x=>x!==f);else f.to=prevK(mk)}}else o2.m[mk].x=o2.m[mk].x.filter(x=>x.id!==cur.id)};
   if(t.id==="xd"){rmFrom();hPut(o2);s.remove();vHor();toast(cur.fx?"📌 Extra fijo quitado desde este mes":"🗑️ Extra borrado");return}
-  if(t.id!=="xs")return;const n=($("#xn").value||"").trim(),a=parseFloat(($("#xa").value||"").replace(",",".")),fx=$("#xf").checked;if(!(a>0)){$("#xa").focus();return}
+  if(t.id!=="xs")return;const n=($("#xn").value||"").trim(),a=parseFloat(($("#xa").value||"").replace(",",".")),fx=!!($("#xf")&&$("#xf").checked);if(!(a>0)){$("#xa").focus();return}
   if(cur&&cur.fx&&fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from<mk&&(f.n!==n||+f.a!==a)){f.to=prevK(mk);o2.fx.push({id:Date.now().toString(36),n,a,from:mk})}else{f.n=n;f.a=a}}}
   else{rmFrom();const it={id:cur&&!cur.fx&&!fx?cur.id:Date.now().toString(36),n,a};if(fx)o2.fx.push(Object.assign(it,{from:mk}));else o2.m[mk].x.push(it)}
   hPut(o2);s.remove();vHor();toast("✅ Extra guardado"+(fx?" (fijo todos los meses)":""))}}
@@ -572,9 +618,9 @@ const TITLES={mis:"Mis turnos",eq:"Horario del día",cal:"Mi calendario",hor:"Mi
 function go(v){VIEW=v;["mis","eq","cal","hor"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#htitle").textContent=TITLES[v];
  ({mis:vMis,eq:vEq,cal:vCal,hor:vHor})[v]();window.scrollTo(0,0)}
 $("#nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
-$("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div><h3>${eh(ME)}</h3>${D&&D.me?"":`<button class="it" data-a="name">👤 Cambiar de nombre</button>`}<button class="it" data-a="push">${LS.get("hy_push")==="1"?"🔔 Avisos activados ✓":"🔔 Activar avisos"}</button><button class="it" data-a="reload">🔄 Actualizar horario</button><button class="it" data-a="out">🔒 Cerrar sesión en este móvil</button><button class="it" data-a="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;document.body.appendChild(s);
+$("#mebtn").onclick=()=>{const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div><h3>${eh(ME)}</h3>${D&&D.me?"":`<button class="it" data-a="name">👤 Cambiar de nombre</button>`}<button class="it" data-a="tipo">💼 Trabajo como: <b>${hGet().tipo==="extra"?"Extra":"Fijo"}</b></button><button class="it" data-a="push">${LS.get("hy_push")==="1"?"🔔 Avisos activados ✓":"🔔 Activar avisos"}</button><button class="it" data-a="reload">🔄 Actualizar horario</button><button class="it" data-a="out">🔒 Cerrar sesión en este móvil</button><button class="it" data-a="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-a]");if(e.target===s||b&&b.dataset.a==="x"){s.remove();return}if(!b)return;s.remove();const a=b.dataset.a;
-  if(a==="push"){pushEnable();return}if(a==="name"){["#hdr","#main","#nav"].forEach(x=>$(x).classList.add("hidden"));showPicker()}else if(a==="reload")location.reload();else if(a==="out"){LS.del("hy_code");LS.del("hy_pin");location.reload()}}};
+  if(a==="push"){pushEnable();return}if(a==="tipo"){hTipo();return}if(a==="name"){["#hdr","#main","#nav"].forEach(x=>$(x).classList.add("hidden"));showPicker()}else if(a==="reload")location.reload();else if(a==="out"){LS.del("hy_code");LS.del("hy_pin");location.reload()}}};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D){getRaw().then(raw=>decrypt(raw,LS.get("hy_code")||"")).then(nd=>{if(nd.at!==D.at){D=nd;start()}}).catch(()=>{})}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
