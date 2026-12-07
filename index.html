@@ -185,6 +185,7 @@ nav button.on{color:var(--ac)}
 .ndg{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 10px 10px 12px;border-radius:14px;background:#fff7e6;border:1px solid #ffd98a}.ndg>span{font-size:24px}.ndg>div{flex:1;min-width:0;display:flex;flex-direction:column}.ndg b{font-size:14.5px}.ndg small{color:var(--mu);font-size:12.5px}
 .ndg.ndv{background:#eaf3fc;border-color:#b8d8ff}.ndg.ndr{background:#fff8dc;border-color:#ffe08a}.ndgo{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:8px 12px}.ndx{background:none;color:var(--mu);font-size:16px;padding:4px 6px}
 .hvac{background:var(--hd);border-radius:14px;padding:10px 12px;margin:4px 0 12px;display:flex;flex-direction:column;gap:4px}.hvac small{color:var(--mu);font-size:12.5px}.hvr{display:flex;gap:8px}.hvr label{flex:1;font-size:12.5px;font-weight:600;color:var(--mu);display:flex;flex-direction:column;gap:4px}.hvr .hin{margin:0}
+.hemp{display:flex;align-items:center;gap:6px;margin:10px 0 4px}.hemp span{font-size:12.5px;font-weight:700;color:var(--mu);margin-right:2px}.hemp button{flex:1;padding:9px 6px;border-radius:12px;background:var(--hd);font-weight:700;font-size:13.5px;border:2px solid transparent}.hemp button.on{background:#fff;border-color:var(--ac);color:var(--ac)}.hemp button[data-em=c].on{border-color:#6a3fb5;color:#6a3fb5}.hcat{font-size:11px;font-weight:700;color:#6a3fb5;background:#efe8fb;border-radius:8px;padding:1px 6px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -422,10 +423,10 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
  // pending suggestions
  const sug=[];
  
- const XL=xList(o,mk);h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b>${x.fx?`<small>📌 Fijo todos los meses</small>`:""}</span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras en este periodo.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;let nrec=0;
+ const XL=xList(o,mk);h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}${x.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${x.fx?`<small>📌 Fijo todos los meses</small>`:""}</span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras en este periodo.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;let nrec=0;
  for(let dt=new Date(PS);dt<=PE;dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)){const iso=isoOf(dt),d=dt.getDate(),rec=(M.d||{})[iso],sc=null,fut=iso>tI;if(!rec)continue;nrec++;
   const hh=dayHours(rec);let mid="";
-  if(rec){mid=`<b class="hv">${fh(hh)} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`}
+  if(rec){mid=`<b class="hv">${fh(hh)} h${rec.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`}
   else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
   else mid=`<small class="hsg">—</small>`;
   h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${d}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
@@ -462,9 +463,9 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
    <div><small>Extras</small><b>${st.e?feur(st.e):"—"}</b></div></div>
   <div class="hwin"><span>💶 Vas a cobrar esta semana</span><b>${feur(st.tot)}</b></div><div class="hhbs"><button class="hhb" id="hhis">📊 Histórico</button><button class="hhb" id="hpdf">📄 PDF para administración</button></div></div>`;
  const XL=xList(o,st.wk);
- h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
+ h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}${x.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
  let nrec=0;for(let i=0;i<7;i++){const dt=addD(mon,i),iso=isoOf(dt),rec=A[iso];if(!rec)continue;nrec++;const fut=iso>tI;
-  const mid=`<b class="hv">${fh(dayHours(rec))} h</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`;
+  const mid=`<b class="hv">${fh(dayHours(rec))} h${rec.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`;
   h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${dt.getDate()}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
  if(!nrec)h+=`<div class="empty" style="padding:22px 10px">Todavía no has apuntado horas esta semana.</div>`;h+=`</div>`;
  if(!Object.keys(o.m).length&&CFGA&&CFGA.form)h+=`<div class="card" style="padding:14px 16px"><b>¿Has cambiado de móvil?</b><div style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Si ya tenías horas apuntadas en otro móvil, puedes recuperarlas.</div><button class="reqb" id="hrec" style="margin:0">↩️ Recuperar mis horas</button></div>`;
@@ -513,37 +514,51 @@ function jpgPdf(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;co
   obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
  const xr=len;push("xref\n0 "+(objs)+"\n0000000000 65535 f \n");for(let i=1;i<objs;i++)push(String(offs[i]).padStart(10,"0")+" 00000 n \n");push("trailer\n<< /Size "+objs+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
  return new Blob(parts,{type:"application/pdf"})}
-async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],S={};
- if(X){const mon=HW||wMon(new Date());PS=mon;PE=addD(mon,6);title="Semana del "+fdd(PS)+" al "+fdd(PE)+" "+PE.getFullYear();sub="Extra · Se cobra la semana del "+fdd(addD(mon,7));const st=weekStats(o,mon);S={h:st.h,pr:st.pr,he:st.he,x:xList(o,st.wk),tot:st.tot}}
- else{const mk=mKey(HM||new Date());[PS,PE]=pRange(mk);title=cap(MN[PS.getMonth()])+" a "+cap(MN[PE.getMonth()])+" "+PE.getFullYear();sub="Fijo · del 26 de "+MN[PS.getMonth()]+" al 25 de "+MN[PE.getMonth()];const st=monthStats(o,mk);S={vd:st.vd,base:st.base,vh:st.vh,h:st.h,tg:st.tg,ex:st.ex,pr:st.pr,he:st.exe,x:xList(o,mk),tot:st.tot}}
+async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,tg=0,xl=[],vd=0,base=0,vh=0;
+ if(X){const mon=HW||wMon(new Date());PS=mon;PE=addD(mon,6);title="Semana del "+fdd(PS)+" al "+fdd(PE)+" "+PE.getFullYear();sub="Extra · Se cobra la semana del "+fdd(addD(mon,7));const st=weekStats(o,mon);pr=st.pr;xl=xList(o,st.wk)}
+ else{const mk=mKey(HM||new Date());[PS,PE]=pRange(mk);title=cap(MN[PS.getMonth()])+" a "+cap(MN[PE.getMonth()])+" "+PE.getFullYear();sub="Fijo · del 26 de "+MN[PS.getMonth()]+" al 25 de "+MN[PE.getMonth()];const st=monthStats(o,mk);pr=st.pr;tg=st.tg;vd=st.vd;base=st.base;vh=st.vh;xl=xList(o,mk)}
  const A=allDays(o);for(let d=new Date(PS);d<=PE;d=addD(d,1)){const r=A[isoOf(d)];if(r&&dayHours(r)>0)rowsD.push([d,r])}
+ // Reparto por empresa (por defecto: restaurante)
+ const hR=rowsD.filter(([d,r])=>r.em!=="c").reduce((a,[d,r])=>a+dayHours(r),0),hC=rowsD.filter(([d,r])=>r.em==="c").reduce((a,[d,r])=>a+dayHours(r),0);
+ const xR=xl.filter(x=>x.em!=="c"),xC=xl.filter(x=>x.em==="c"),sR=xR.reduce((a,x)=>a+(+x.a||0),0),sC=xC.reduce((a,x)=>a+(+x.a||0),0);
+ const exR=X?hR:(tg?Math.max(0,hR-tg):0),impR=exR*pr,totR=impR+sR,impC=hC*pr,totC=impC+sC,hasC=hC>0||xC.length>0;
  toast("📄 Preparando el PDF…");
- const W=1240,H=1754,M=90,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="middle";
- const F=(w,s)=>`${w} ${s}px "DM Sans",Arial,sans-serif`,tx=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||"#1b1f2a";g.textAlign=al||"left";g.fillText(t,x,y)},RED="#9b2c23",MU="#6b7280",LN="#e5e7eb";
+ const W=1240,H=1754,M=80,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="middle";
+ const F=(w,s)=>`${w} ${s}px "DM Sans",Arial,sans-serif`,tx=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||"#1b1f2a";g.textAlign=al||"left";g.fillText(t,x,y)},RED="#9b2c23",PUR="#6a3fb5",MU="#6b7280",LN="#e5e7eb";
+ const fit=(t,w,f)=>{g.font=f;if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
  try{await document.fonts.load(F(700,30));await document.fonts.load(F(400,22))}catch(e){}
  try{const im=new Image();im.src="logo.png";await im.decode();const lh=110,lw=im.width*lh/im.height;g.drawImage(im,M,M-10,lw,lh)}catch(e){}
  tx("Resumen de horas",W-M,M+12,F(700,40),RED,"right");tx(ME,W-M,M+62,F(700,30),"#1b1f2a","right");
  g.fillStyle=RED;g.fillRect(M,M+125,W-2*M,4);
  tx(title,M,M+180,F(700,32));tx(sub,M,M+222,F(400,22),MU);
  // tabla
- let y=M+285;const cx=[M+10,M+240,M+700,W-M-10];g.fillStyle="#f6f1f0";g.fillRect(M,y-24,W-2*M,48);
- tx("Fecha",cx[0],y,F(700,21),RED);tx("Día",cx[1],y,F(700,21),RED);tx("Entrada – salida",cx[2]-200,y,F(700,21),RED);tx("Horas",cx[3],y,F(700,21),RED,"right");y+=48;
- const rh=Math.min(40,Math.floor((H-y-520)/Math.max(1,rowsD.length)));
- rowsD.forEach(([d,r],i)=>{if(i%2){g.fillStyle="#fafafa";g.fillRect(M,y-rh/2,W-2*M,rh)}const fs=Math.min(22,rh-12);
-  tx(p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear(),cx[0],y,F(400,fs));tx(cap(DL[d.getDay()]),cx[1],y,F(400,fs));
-  tx(r.t&&r.t.length?r.t.map(([a,b])=>tfm(a)+" – "+tfm(b)).join("   ·   "):"Total del día",cx[2]-200,y,F(400,fs),r.t&&r.t.length?"#1b1f2a":MU);tx(fh(dayHours(r))+" h",cx[3],y,F(700,fs),"#1b1f2a","right");y+=rh});
+ let y=M+285;const cF=M+12,cD=M+110,cE=M+245,cT=M+400,cH=M+790,cO=M+812,wO=W-M-cO-8;g.fillStyle="#f6f1f0";g.fillRect(M,y-24,W-2*M,48);
+ [["Fecha",cF],["Día",cD],["Empresa",cE],["Entrada – salida",cT]].forEach(([t,x])=>tx(t,x,y,F(700,20),RED));tx("Horas",cH,y,F(700,20),RED,"right");tx("Observaciones",cO,y,F(700,20),RED);y+=48;
+ const sumH=170+(hasC?190:0)+Math.max(xR.length,0)*32+xC.length*32+(vd?36:0);
+ const rh=Math.max(26,Math.min(40,Math.floor((H-y-sumH-110)/Math.max(1,rowsD.length))));
+ rowsD.forEach(([d,r],i)=>{const cat=r.em==="c";if(cat){g.fillStyle="#f4effc";g.fillRect(M,y-rh/2,W-2*M,rh)}else if(i%2){g.fillStyle="#fafafa";g.fillRect(M,y-rh/2,W-2*M,rh)}const fs=Math.min(21,rh-12);
+  tx(p2(d.getDate())+"/"+p2(d.getMonth()+1),cF,y,F(400,fs));tx(cap(DL[d.getDay()]),cD,y,F(400,fs));
+  {const lab=cat?"CATERING YA":"RESTAURANTE",ph=Math.min(26,rh-8);g.font=F(700,Math.min(14,fs-4));const pw=g.measureText(lab).width+18;rr(cE,y-ph/2,pw,ph,ph/2);if(cat){g.fillStyle=PUR;g.fill();tx(lab,cE+9,y+1,F(700,Math.min(14,fs-4)),"#fff")}else{g.strokeStyle="#d9b3ae";g.lineWidth=1.5;g.stroke();tx(lab,cE+9,y+1,F(700,Math.min(14,fs-4)),RED)}}
+  tx(fit(r.t&&r.t.length?r.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · "):"Total del día",cH-cT-80,F(400,fs)),cT,y,F(400,fs),r.t&&r.t.length?"#1b1f2a":MU);
+  tx(fh(dayHours(r))+" h",cH,y,F(700,fs),cat?PUR:"#1b1f2a","right");if(cat){g.font=F(700,fs);const tw=g.measureText(fh(dayHours(r))+" h").width;g.fillStyle=PUR;g.fillRect(cH-tw,y+fs/2+1,tw,2)}
+  if(r.n)tx(fit(r.n,wO,F(400,Math.min(18,fs-2))),cO,y,F(400,Math.min(18,fs-2)),"#374151");y+=rh});
  if(!rowsD.length){tx("No hay horas apuntadas en este periodo.",M+10,y+10,F(400,22),MU);y+=50}
- g.fillStyle=LN;g.fillRect(M,y-rh/2+4,W-2*M,2);y+=30;
- // resumen
- const box=(lab,val,x,w,hl)=>{g.fillStyle=hl?RED:"#f4f5f8";g.beginPath();g.roundRect?g.roundRect(x,y,w,96,16):g.rect(x,y,w,96);g.fill();tx(lab,x+18,y+30,F(600,19),hl?"#f7dcd9":MU);tx(val,x+18,y+66,F(700,30),hl?"#fff":"#1b1f2a")};
- const bw=(W-2*M-36)/4;
- if(X){box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Precio hora",S.pr?feur(S.pr):"—",M+bw+12,bw);box("Importe horas",feur(S.he),M+2*(bw+12),bw);box("Total a cobrar",feur(S.tot),M+3*(bw+12),bw,1)}
- else{box("Horas trabajadas",fh(S.h)+" h",M,bw);box("Horas a hacer",S.tg?fh(S.tg)+" h":"—",M+bw+12,bw);box("Horas extra",S.ex>0?fh(S.ex)+" h":"0 h",M+2*(bw+12),bw);box("Total extras",feur(S.tot),M+3*(bw+12),bw,1)}
- y+=130;
- if(!X&&S.vd){tx("Vacaciones: "+S.vd+" día"+(S.vd>1?"s":"")+" → horas a hacer "+fh(S.base)+" h − "+fh(S.vh)+" h = "+fh(S.tg)+" h",M,y,F(400,22));y+=40}
- if(!X&&S.ex>0){tx("Horas extra: "+fh(S.ex)+" h × "+(S.pr?feur(S.pr):"—")+" = "+feur(S.he),M,y,F(400,22));y+=40}
- if(S.x.length){tx("Extras",M,y,F(700,24),RED);y+=40;S.x.forEach(e=>{tx("• "+(e.n||"Extra"),M+10,y,F(400,22));tx(feur(+e.a||0),W-M-10,y,F(700,22),"#1b1f2a","right");y+=36})}
- tx("Generado con la app Horario Ya el "+new Date().toLocaleDateString("es-ES")+" · Horas apuntadas por el propio trabajador",W/2,H-60,F(400,17),MU,"center");
+ g.fillStyle=LN;g.fillRect(M,y-rh/2+4,W-2*M,2);y+=26;
+ // dos sueldos: restaurante y catering
+ const bw=(W-2*M-36)/4,box=(lab,val,x,hl,col)=>{rr(x,y,bw,86,14);g.fillStyle=hl?col:"#f4f5f8";g.fill();tx(lab,x+16,y+27,F(600,17),hl?"#ffffffcc":MU);tx(val,x+16,y+60,F(700,27),hl?"#fff":"#1b1f2a")};
+ const head=(t,col)=>{g.fillStyle=col;rr(M,y,W-2*M,40,10);g.fill();tx(t,M+16,y+21,F(700,21),"#fff");y+=52};
+ const xs=(L,col)=>{L.forEach(e=>{tx("• "+(e.n||"Extra"),M+14,y,F(400,20));tx(feur(+e.a||0),W-M-14,y,F(700,20),col,"right");y+=32})};
+ head("🏠  RESTAURANTE YA",RED);
+ if(X){box("Horas",fh(hR)+" h",M);box("Precio hora",pr?feur(pr):"—",M+bw+12);box("Extras",feur(sR),M+2*(bw+12));box("Total a cobrar",feur(totR),M+3*(bw+12),1,RED)}
+ else{box("Horas trabajadas",fh(hR)+" h",M);box("Horas a hacer",tg?fh(tg)+" h":"—",M+bw+12);box("Horas extra",exR>0?fh(exR)+" h":"0 h",M+2*(bw+12));box("Total extras",feur(totR),M+3*(bw+12),1,RED)}
+ y+=106;if(!X&&vd){tx("Vacaciones: "+vd+" día"+(vd>1?"s":"")+" → horas a hacer "+fh(base)+" h − "+fh(vh)+" h = "+fh(tg)+" h",M+14,y,F(400,19),MU);y+=34}
+ if(!X&&exR>0){tx("Horas extra: "+fh(exR)+" h × "+(pr?feur(pr):"—")+" = "+feur(impR),M+14,y,F(400,20));y+=32}else if(X&&hR>0){tx("Horas: "+fh(hR)+" h × "+(pr?feur(pr):"—")+" = "+feur(impR),M+14,y,F(400,20));y+=32}
+ xs(xR,"#1b1f2a");
+ if(hasC){y+=18;head("🍽️  CATERING YA",PUR);
+  box("Horas",fh(hC)+" h",M);box("Precio hora",pr?feur(pr):"—",M+bw+12);box("Extras",feur(sC),M+2*(bw+12));box("Total a cobrar",feur(totC),M+3*(bw+12),1,PUR);
+  y+=106;tx("Horas: "+fh(hC)+" h × "+(pr?feur(pr):"—")+" = "+feur(impC),M+14,y,F(400,20));y+=32;xs(xC,PUR)}
+ tx("Generado con la app Horario Ya el "+new Date().toLocaleDateString("es-ES")+" · Horas apuntadas por el propio trabajador",W/2,H-50,F(400,17),MU,"center");
  const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)),jpg=new Uint8Array(await bl.arrayBuffer()),pdf=jpgPdf([{jpg,w:W,h:H}]);
  const fn="Horas_"+nz(ME).replace(/[^a-z0-9]+/g,"_")+"_"+(X?"semana_"+isoOf(PS):isoOf(PE).slice(0,7))+".pdf",file=new File([pdf],fn,{type:"application/pdf"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Resumen de horas · "+ME});return}}catch(e){if(e&&e.name==="AbortError")return}
@@ -601,15 +616,16 @@ function prevK(mk){const [y,m]=mk.split("-").map(Number),d=new Date(y,m-2,1);ret
 function hX(mk,id){const o=hGet(),cur=id?xList(o,mk).find(x=>x.id===id):null,s=document.createElement("div");s.className="sheet";
  s.innerHTML=`<div><h3>${cur?"Extra":"Añadir extra"}</h3><label class="hlb">Observación</label><input id="xn" class="hin" maxlength="80" placeholder="Observación" value="${eh(cur?cur.n:"")}">
   <label class="hlb">Importe (€)</label><input id="xa" class="hin" inputmode="decimal" placeholder="€" value="${cur?String(cur.a).replace(".",","):""}">
+  <div class="hemp" id="xem"><span>¿Dónde?</span><button data-em="r" class="${cur&&cur.em==="c"?"":"on"}">🏠 Restaurante</button><button data-em="c" class="${cur&&cur.em==="c"?"on":""}">🍽️ Catering Ya</button></div>
   ${mk[0]==="w"?"":`<label class="hchk"><input type="checkbox" id="xf" ${cur&&cur.fx?"checked":""}> 📌 Fijo: sumarlo todos los meses</label>`}
   <button class="it pri" id="xs" style="text-align:center">Guardar</button>${cur?`<button class="it" id="xd" style="text-align:center;color:#c62828">${cur.fx?"Quitar a partir de este mes":"Borrar"}</button>`:""}<button class="it" id="xc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
  document.body.appendChild(s);setTimeout(()=>{if(!cur)$("#xn").focus()},50);
- s.onclick=e=>{const t=e.target;if(t===s||t.id==="xc"){s.remove();return}const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].x=o2.m[mk].x||[];o2.fx=o2.fx||[];
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="xc"){s.remove();return}if(t.dataset.em){s.querySelectorAll("#xem button").forEach(b=>b.classList.toggle("on",b===t));return}const XEM=(s.querySelector("#xem .on")||{dataset:{}}).dataset.em==="c";const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].x=o2.m[mk].x||[];o2.fx=o2.fx||[];
   const rmFrom=()=>{if(!cur)return;if(cur.fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from>=mk)o2.fx=o2.fx.filter(x=>x!==f);else f.to=prevK(mk)}}else o2.m[mk].x=o2.m[mk].x.filter(x=>x.id!==cur.id)};
   if(t.id==="xd"){rmFrom();hPut(o2);s.remove();vHor();toast(cur.fx?"📌 Extra fijo quitado desde este mes":"🗑️ Extra borrado");return}
   if(t.id!=="xs")return;const n=($("#xn").value||"").trim(),a=parseFloat(($("#xa").value||"").replace(",",".")),fx=!!($("#xf")&&$("#xf").checked);if(!(a>0)){$("#xa").focus();return}
-  if(cur&&cur.fx&&fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from<mk&&(f.n!==n||+f.a!==a)){f.to=prevK(mk);o2.fx.push({id:Date.now().toString(36),n,a,from:mk})}else{f.n=n;f.a=a}}}
-  else{rmFrom();const it={id:cur&&!cur.fx&&!fx?cur.id:Date.now().toString(36),n,a};if(fx)o2.fx.push(Object.assign(it,{from:mk}));else o2.m[mk].x.push(it)}
+  if(cur&&cur.fx&&fx){const f=o2.fx.find(x=>x.id===cur.id);if(f){if(f.from<mk&&(f.n!==n||+f.a!==a)){f.to=prevK(mk);o2.fx.push(Object.assign({id:Date.now().toString(36),n,a,from:mk},XEM?{em:"c"}:{}))}else{f.n=n;f.a=a;if(XEM)f.em="c";else delete f.em}}}
+  else{rmFrom();const it={id:cur&&!cur.fx&&!fx?cur.id:Date.now().toString(36),n,a};if(XEM)it.em="c";if(fx)o2.fx.push(Object.assign(it,{from:mk}));else o2.m[mk].x.push(it)}
   hPut(o2);s.remove();vHor();toast("✅ Extra guardado"+(fx?" (fijo todos los meses)":""))}}
 function hPer(mk){const o=hGet(),now=pKey(new Date()),ks=new Set(Object.keys(o.m).filter(k=>Object.keys((o.m[k]||{}).d||{}).length||((o.m[k]||{}).x||[]).length));
  const [ny,nm]=now.split("-").map(Number);const first=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);
@@ -630,13 +646,14 @@ function hTarget(mk,fp){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",
  s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const v=parseFloat(($("#htv").value||"").replace(",",".")),pv=parseFloat(($("#htp").value||"").replace(",","."));
   const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};const all=$("#htall").checked;{const vd=parseInt($("#hvd").value,10),au=vacAuto(mk),wk=parseFloat(($("#hwk").value||"").replace(",",".")),bs=v>0?v:+(o2.m[mk].target||o2.target||0);if(vd>=0&&vd<=31){if(au!=null&&vd===au)delete o2.m[mk].vacM;else if(vd!==vacFor(o2,mk)||o2.m[mk].vacM!=null)o2.m[mk].vacM=vd}if(wkDirty&&wk>0&&Math.abs(wk-bs*12/52)>0.05)o2.wk=wk;else delete o2.wk}if(v>0){o2.m[mk].target=v;if(all)o2.target=v}if(pv>=0){o2.m[mk].price=pv;if(all)o2.price=pv}hPut(o2);s.remove();vHor();toast("✅ Guardado"+(v>0?": "+fh(v)+" h":"")+(pv>=0?" · "+feur(pv)+"/h extra":""))}}
 function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
- let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t";
+ let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t",em=rec&&rec.em==="c"?"c":"r";
  const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
  const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):($("#hhv")?(hmv()||0):((rec&&rec.h)||0));
   s.innerHTML=`<div><h3>${DL[dt.getDay()][0].toUpperCase()+DL[dt.getDay()].slice(1)} ${dt.getDate()} de ${MN[dt.getMonth()]}</h3>
    <div class="seg"><button data-md="t" class="${mode==="t"?"on":""}">Entrada y salida</button><button data-md="h" class="${mode==="h"?"on":""}">Total de horas</button></div>
    ${mode==="t"?`<div id="htr">${T.map(([a,b],i)=>`<div class="htr"><input type="time" data-i="${i}" data-k="0" value="${tfm(a)}"><span>a</span><input type="time" data-i="${i}" data-k="1" value="${tfm(b)}"><button data-rm="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div><button class="hadd" id="hadd">+ Añadir otro tramo (p. ej. la noche)</button>${sc?`<button class="hadd" id="hsc">↺ Poner lo del horario (${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")})</button>`:""}`
    :(()=>{const hv=rec&&rec.h&&!rec.t?Math.round(rec.h*60):null;return`<div class="hhm"><input id="hhv" class="hin" inputmode="numeric" placeholder="Horas" value="${hv!==null?Math.floor(hv/60):""}"><span>h</span><input id="hmv" class="hin" inputmode="numeric" maxlength="2" placeholder="Min" value="${hv!==null&&hv%60?hv%60:""}"><span>min</span></div>`})()}
+   <div class="hemp"><span>¿Dónde?</span><button data-em="r" class="${em==="r"?"on":""}">🏠 Restaurante</button><button data-em="c" class="${em==="c"?"on":""}">🍽️ Catering Ya</button></div>
    <div class="htot">Total del día: <b>${fh(tot)} h</b></div>
    <textarea id="hno" maxlength="300" placeholder="Observaciones">${eh(rec&&rec.n||"")}</textarea>
    <button class="it pri" id="hsv" style="text-align:center">Guardar</button>${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">Borrar este día</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
@@ -645,6 +662,7 @@ function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d|
  s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n});
  s.addEventListener("input",e=>{if(e.target.id==="hhv"||e.target.id==="hmv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(hmv()||0)+" h"}});
  s.onclick=e=>{const t=e.target;if(t===s||t.id==="hcx"){s.remove();return}const k=keep();
+  if(t.dataset.em){const hv0=$("#hhv")?$("#hhv").value:null,mv0=$("#hmv")?$("#hmv").value:null;em=t.dataset.em;draw();$("#hno").value=k.n;if(hv0!==null&&$("#hhv")){$("#hhv").value=hv0;$("#hmv").value=mv0;const tb=s.querySelector(".htot b");if(tb)tb.textContent=fh(hmv()||0)+" h"}return}
   if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;return}
   if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;return}
   if(t.id==="hsc"){T=sc.map(x=>x.slice());draw();$("#hno").value=k.n;return}
@@ -652,7 +670,7 @@ function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d|
   if(t.id==="hdl"){const o2=hGet();if(o2.m[mk]&&o2.m[mk].d)delete o2.m[mk].d[dd];hPut(o2);s.remove();vHor();toast("🗑️ Día borrado");return}
   if(t.id==="hsv"){const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const e2=parseFloat(String(k.e).replace(",","."))||0,r={};
    if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=hmv();if(!(hv>=0)){toast("Pon las horas y los minutos (de 0 a 59)");$("#hhv").focus();return}r.h=Math.round(hv*10000)/10000}
-   if(k.n.trim())r.n=k.n.trim();if(e2)r.e=e2;o2.m[mk].d[dd]=r;hPut(o2);s.remove();vHor();toast("✅ Guardado: "+fh(dayHours(r))+" h")}}}
+   if(k.n.trim())r.n=k.n.trim();if(e2)r.e=e2;if(em==="c")r.em="c";o2.m[mk].d[dd]=r;hPut(o2);s.remove();vHor();toast("✅ Guardado: "+fh(dayHours(r))+" h")}}}
 /* copia cifrada */
 async function hKey(code,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
