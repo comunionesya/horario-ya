@@ -187,6 +187,7 @@ nav button.on{color:var(--ac)}
 .hvac{background:var(--hd);border-radius:14px;padding:10px 12px;margin:4px 0 12px;display:flex;flex-direction:column;gap:4px}.hvac small{color:var(--mu);font-size:12.5px}.hvr{display:flex;gap:8px}.hvr label{flex:1;font-size:12.5px;font-weight:600;color:var(--mu);display:flex;flex-direction:column;gap:4px}.hvr .hin{margin:0}
 .hemp{display:flex;align-items:center;gap:6px;margin:10px 0 4px}.hemp span{font-size:12.5px;font-weight:700;color:var(--mu);margin-right:2px}.hemp button{flex:1;padding:9px 6px;border-radius:12px;background:var(--hd);font-weight:700;font-size:13.5px;border:2px solid transparent}.hemp button.on{background:#fff;border-color:var(--ac);color:var(--ac)}.hemp button[data-em=c].on{border-color:#6a3fb5;color:#6a3fb5}.hcat{font-size:11px;font-weight:700;color:#6a3fb5;background:#efe8fb;border-radius:8px;padding:1px 6px;margin-left:4px}
 .hwin{cursor:pointer}.hwin span small{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}.dbk{border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--hd)}.dbk .dbh{font-weight:800;margin:0 0 6px}.dbk.r .dbh{color:var(--ac)}.dbk.c .dbh{color:#6a3fb5}.dln{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.dln.b{border-top:1px solid var(--bd);margin-top:4px;padding-top:7px}.dtot{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 6px;font-weight:700}.dtot b{font-size:22px}
+.hinc{background:#fff7e6;border:1px solid #ffd98a;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.hinh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hinh button{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:7px 10px;font-size:13px}.hinc>button{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-size:14px}.hinc small{color:var(--mu)}
 </style>
 </head>
 <body>
@@ -575,6 +576,21 @@ async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,
  const fn="Horas_"+nz(ME).replace(/[^a-z0-9]+/g,"_")+"_"+(X?"semana_"+isoOf(PS):isoOf(PE).slice(0,7))+".pdf",file=new File([pdf],fn,{type:"application/pdf"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Resumen de horas · "+ME});return}}catch(e){if(e&&e.name==="AbortError")return}
  const u=URL.createObjectURL(pdf),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("📄 PDF descargado")}
+/* ---------- Incentivos (solo Jacobo y Rubira) ---------- */
+const INCV=["jacobo","rubira"],isInc=()=>INCV.includes(nz(ME||""));
+const incKey=(o,iso)=>isX(o)?mKey(pD(iso)):pKey(pD(iso));
+function hInc(id){const o=hGet(),cur=(o.inc||[]).find(x=>x.id===id),s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
+ s.innerHTML=`<div><h3>🎁 ${cur?"Reparto de incentivos":"Añadir reparto de incentivos"}</h3>
+  <label class="hlb">Fecha</label><input id="ivf" class="hin" type="date" value="${cur?cur.f:isoOf(new Date())}">
+  <label class="hlb">Importe (€)</label><input id="iva" class="hin" inputmode="decimal" placeholder="€" value="${cur?String(cur.a).replace(".",","):""}">
+  <label class="hlb">Observación</label><input id="ivn" class="hin" placeholder="Observación" value="${cur?eh(cur.n||"").replace(/"/g,"&quot;"):""}">
+  <button class="it pri" id="ivs" style="text-align:center">Guardar</button>${cur?`<button class="it" id="ivd" style="text-align:center;color:#c62828">Borrar este reparto</button>`:""}<button class="it" id="ivc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
+ document.body.appendChild(s);
+ s.onclick=e=>{const t=e.target;if(t===s||t.id==="ivc"){s.remove();return}const o2=hGet();o2.inc=o2.inc||[];
+  if(t.id==="ivd"){o2.inc=o2.inc.filter(x=>x.id!==id);hPut(o2);s.remove();hHist();toast("🗑️ Reparto borrado");return}
+  if(t.id!=="ivs")return;const f=$("#ivf").value,a=pEur($("#iva").value),n=($("#ivn").value||"").trim();if(!f){$("#ivf").focus();return}if(!(a>0)){$("#iva").focus();return}
+  if(cur){const x=o2.inc.find(x=>x.id===id);if(x){x.f=f;x.a=a;x.n=n}}else o2.inc.push({id:Date.now().toString(36),f,a,n});
+  hPut(o2);s.remove();hHist();toast("🎁 Incentivo guardado: "+feur(a))}}
 /* ---------- Histórico de lo cobrado (mes a mes) ---------- */
 let HHY=null;
 function nomFor(o,k){const N=o.nom||{};if(k in N)return N[k]==null?null:+N[k];const F=o.nomf;return F&&k>=F.from?+F.a:null}
@@ -584,7 +600,7 @@ function histList(o){const now=new Date(),L=[];
  if(isX(o)){const by={};for(let d=pD(XMIN);d<=addD(wMon(now),7);d=addD(d,7)){const st=weekStats(o,d),pk=mKey(addD(d,7));by[pk]=by[pk]||{k:pk,he:0,e:0,h:0};by[pk].he+=st.he;by[pk].e+=st.e;by[pk].h+=st.h}
   Object.values(by).forEach(x=>{const [y,m]=x.k.split("-").map(Number);x.lab=cap(MN[m-1]);x.y=y;x.sub=fh(x.h)+" h trabajadas";L.push(x)})}
  else{const cur=pKey(now),[cy,cm]=cur.split("-").map(Number);for(let d=new Date(+HMIN.slice(0,4),+HMIN.slice(5)-1,1);d<=new Date(cy,cm-1,1);d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=mKey(d),st=monthStats(o,k),[PS,PE]=pRange(k);L.push({k,he:st.exe,e:st.e,h:st.h,lab:cap(MN[d.getMonth()]),y:d.getFullYear(),sub:"del 26 "+MNC[PS.getMonth()].toLowerCase()+" al 25 "+MNC[PE.getMonth()].toLowerCase()})}}
- L.forEach(x=>{x.nom=nomFor(o,x.k);x.fx=nomFix(o,x.k);x.ex=x.he+x.e;x.tot=x.ex+(x.nom||0)});return L.sort((a,b)=>b.k.localeCompare(a.k))}
+ const IN=isInc()?(o.inc||[]):[];L.forEach(x=>{x.nom=nomFor(o,x.k);x.fx=nomFix(o,x.k);x.ex=x.he+x.e;x.inc=IN.filter(i=>incKey(o,i.f)===x.k).reduce((a,i)=>a+(+i.a||0),0);x.tot=x.ex+(x.nom||0)+x.inc});return L.sort((a,b)=>b.k.localeCompare(a.k))}
 function hHist(){const o=hGet(),A=histList(o),ys=[...new Set(A.map(x=>x.y))],old=$("#hhs");if(old)old.remove();if(!HHY||!ys.includes(HHY))HHY=ys[0];
  const L=A.filter(x=>x.y===HHY),sm=f=>L.reduce((a,x)=>a+(f(x)||0),0),s=document.createElement("div");s.className="sheet";s.id="hhs";const F=o.nomf;
  s.innerHTML=`<div><h3>📊 Histórico de lo cobrado</h3>
@@ -592,11 +608,13 @@ function hHist(){const o=hGet(),A=histList(o),ys=[...new Set(A.map(x=>x.y))],old
   <div class="hhcap">Total del año ${HHY}</div>
   <div class="hhsum"><div><small>⭐ Extras</small><b>${feur(sm(x=>x.e))}</b></div><div><small>⏱ Horas extra</small><b>${feur(sm(x=>x.he))}</b></div><button id="hhnf"><small>💼 Nóminas</small><b>${feur(sm(x=>x.nom))}</b></button><div class="tt"><small>Total</small><b>${feur(sm(x=>x.tot))}</b></div></div>
   ${F?`<div class="hhfx">📌 Nómina fija: <b>${feur(+F.a)}</b>/mes · <u id="hhnf2">cambiar</u></div>`:""}
-  <div class="hhl">${L.map(x=>`<button data-k="${x.k}"><span class="hhm"><b>${x.lab}</b><small>${x.sub}</small></span><span class="hhv"><b>${feur(x.tot)}</b><small>${x.nom!=null?`💼 ${feur(x.nom)}${x.fx?" 📌":""} · `:""}⏱ ${feur(x.he)} · ⭐ ${feur(x.e)}${x.nom==null?` · <u>+ nómina</u>`:""}</small></span></button>`).join("")}</div>
+  ${isInc()?(()=>{const IL=(o.inc||[]).filter(i=>+i.f.slice(0,4)===HHY||L.some(x=>x.k===incKey(o,i.f))).sort((a,b)=>b.f.localeCompare(a.f));return`<div class="hinc"><div class="hinh"><b>🎁 Incentivos ${HHY}: ${feur(IL.reduce((a,i)=>a+(+i.a||0),0))}</b><button id="hinadd">+ Añadir reparto</button></div>${IL.map(i=>`<button data-inc="${i.id}"><span>${pD(i.f).getDate()}/${pD(i.f).getMonth()+1}${i.n?" · "+eh(i.n):""}</span><b>${feur(+i.a||0)}</b></button>`).join("")||`<small>Todavía no hay repartos apuntados.</small>`}</div>`})():""}
+  <div class="hhl">${L.map(x=>`<button data-k="${x.k}"><span class="hhm"><b>${x.lab}</b><small>${x.sub}</small></span><span class="hhv"><b>${feur(x.tot)}</b><small>${x.nom!=null?`💼 ${feur(x.nom)}${x.fx?" 📌":""} · `:""}⏱ ${feur(x.he)} · ⭐ ${feur(x.e)}${x.inc?` · 🎁 ${feur(x.inc)}`:""}${x.nom==null?` · <u>+ nómina</u>`:""}</small></span></button>`).join("")}</div>
   <p class="hhn">La nómina es opcional: toca un mes para apuntarla, o «Nóminas» para poner una fija. Solo se ve aquí.</p>
   <button class="it" id="hhc" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);
  s.onclick=e=>{if(e.target===s||e.target.id==="hhc"){s.remove();return}const y=e.target.closest("button[data-y]");if(y){HHY=+y.dataset.y;hHist();return}
+  if(e.target.id==="hinadd"){hInc(null);return}{const ib=e.target.closest("button[data-inc]");if(ib){hInc(ib.dataset.inc);return}}
   if(e.target.closest("#hhnf")||e.target.id==="hhnf2"){hNomF();return}const b=e.target.closest("button[data-k]");if(b)hNom(b.dataset.k,A.find(x=>x.k===b.dataset.k))}}
 const pEur=v=>parseFloat(String(v||"").trim().replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));
 function hNomF(){const o=hGet(),F=o.nomf,now=isX(o)?mKey(new Date()):pKey(new Date()),s=document.createElement("div");s.className="sheet";s.style.zIndex=70;
@@ -687,7 +705,7 @@ function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d|
 /* copia cifrada */
 async function hKey(code,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
-function hHas(o){return!!o&&(Object.values(o.m||{}).some(M=>Object.keys((M&&M.d)||{}).length||((M&&M.x)||[]).length)||(o.fx||[]).length>0||!!o.nomf||Object.keys(o.nom||{}).length>0)}
+function hHas(o){return!!o&&((o.inc||[]).length>0||Object.values(o.m||{}).some(M=>Object.keys((M&&M.d)||{}).length||((M&&M.x)||[]).length)||(o.fx||[]).length>0||!!o.nomf||Object.keys(o.nom||{}).length>0)}
 async function hBackup(){if(!CFGA||!CFGA.form||!ME||LS.get(HK()+"_d")!=="1")return;if(!hHas(hGet()))return;const code=LS.get("hy_code");if(!code)return;try{
  const o=hGet(),k=await hKey(code,"hy-horas|"+nz(ME)),iv=crypto.getRandomValues(new Uint8Array(12));let data=new TextEncoder().encode(JSON.stringify(o));
  try{data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer())}catch(e){}
