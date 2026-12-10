@@ -188,6 +188,7 @@ nav button.on{color:var(--ac)}
 .hemp{display:flex;align-items:center;gap:6px;margin:10px 0 4px}.hemp span{font-size:12.5px;font-weight:700;color:var(--mu);margin-right:2px}.hemp button{flex:1;padding:9px 6px;border-radius:12px;background:var(--hd);font-weight:700;font-size:13.5px;border:2px solid transparent}.hemp button.on{background:#fff;border-color:var(--ac);color:var(--ac)}.hemp button[data-em=c].on{border-color:#6a3fb5;color:#6a3fb5}.hcat{font-size:11px;font-weight:700;color:#6a3fb5;background:#efe8fb;border-radius:8px;padding:1px 6px;margin-left:4px}
 .hwin{cursor:pointer}.hwin span small{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}.dbk{border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--hd)}.dbk .dbh{font-weight:800;margin:0 0 6px}.dbk.r .dbh{color:var(--ac)}.dbk.c .dbh{color:#6a3fb5}.dln{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.dln.b{border-top:1px solid var(--bd);margin-top:4px;padding-top:7px}.dtot{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 6px;font-weight:700}.dtot b{font-size:22px}
 .hinc{background:#fff7e6;border:1px solid #ffd98a;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.hinh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hinh button{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:7px 10px;font-size:13px}.hinc>button{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-size:14px}.hinc small{color:var(--mu)}
+.hechs{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.hechs small{color:var(--mu);font-weight:600}.hech{display:flex;justify-content:space-between;background:var(--hd);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13.5px;text-align:left}.hech span{color:var(--ac)}.hnew{font-size:13px;color:var(--mu);font-weight:600}.hmore{display:block;width:100%;text-align:center;margin:8px 0 2px}.hspb{background:#fff7e6;border:1px solid #ffd98a;border-radius:12px;padding:8px 10px;margin:4px 0 8px}.hspb .hin{margin-bottom:6px}.hpc button{font-size:12.5px}.hpcn{color:var(--mu);font-size:12px}.hprc{font-size:11px;font-weight:700;color:#8a5a00;background:#fff1cc;border-radius:8px;padding:1px 6px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -402,7 +403,9 @@ const hmv=()=>{const a=$("#hhv"),b=$("#hmv");if(!a)return NaN;const H=a.value.tr
 const feur=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
 const tsp=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||"");return m?+m[1]+(+m[2])/60:null};
 const tfm=x=>{x=((x%24)+24)%24;return p2(Math.floor(x))+":"+p2(Math.round((x%1)*60)%60)};
-function dayHours(d){if(!d)return 0;if(d.t&&d.t.length)return d.t.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0);return+d.h||0}
+function entHours(d){if(!d)return 0;if(d.t&&d.t.length)return d.t.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0);return+d.h||0}
+function dayEnts(d){return d?[d,...(Array.isArray(d.more)?d.more:[])]:[]}
+function dayHours(d){return dayEnts(d).reduce((a,e)=>a+entHours(e),0)}
 function mKey(dt){return dt.getFullYear()+"-"+p2(dt.getMonth()+1)}
 function pKey(dt){const x=dt.getDate()>=26?new Date(dt.getFullYear(),dt.getMonth()+1,1):dt;return mKey(x)}
 function pRange(pk){const [y,m]=pk.split("-").map(Number);return[new Date(y,m-2,26),new Date(y,m-1,25)]}
@@ -410,7 +413,16 @@ const cap=x=>x[0].toUpperCase()+x.slice(1),fdm=d=>d.getDate()+" "+MNC[d.getMonth
 function vacAuto(mk){if(!D||!ME)return null;const [PS,PE]=pRange(mk),a=isoOf(PS),b=isoOf(PE),cf=D.calFrom||D.from,ct=D.calTo||D.to;if(!cf||!ct||ct<a||cf>b)return null;const set=new Set();((D.cal||{})[ME]||[]).forEach(e=>{if(e[1]==="V"&&e[0]>=a&&e[0]<=b)set.add(e[0])});return set.size}
 function vacFor(o,mk){const M=o.m[mk]||{};if(M.vacM!=null)return+M.vacM;const au=vacAuto(mk);return au!=null?Math.max(au,+M.vac||0):(+M.vac||0)}
 const wkH=(o,base)=>+(o.wk||0)||base*12/52;
-function monthStats(o,mk){const M=o.m[mk]||{d:{}},base=+(M.target||o.target||0),vd=base?vacFor(o,mk):0,vh=vd*wkH(o,base)/7,tg=base?Math.max(0,Math.round((base-vh)*60)/60):0,days=M.d||{};let h=0,n=0,hC=0;for(const k in days){const x=dayHours(days[k]);h+=x;if(days[k]&&days[k].em==="c")hC+=x;if(x>0)n++}const hR=h-hC,XL=xList(o,mk),eC=XL.filter(x=>x.em==="c").reduce((a,x)=>a+(+x.a||0),0),e=XL.reduce((a,x)=>a+(+x.a||0),0),eR=e-eC;const pr=+(M.price!=null?M.price:(o.price||0)),cc=!!o.catCnt,ex=tg?Math.max(0,hR-tg):0,hCp=cc&&tg?Math.max(0,h-tg)-ex:hC,impR=ex*pr+eR,impC=hCp*pr+eC;return{h,e,tg,n,ex,pr,exe:(ex+hCp)*pr,tot:impR+impC,left:tg?Math.max(0,tg-(cc?h:hR)):0,base,vd,vh,hR,hC,hCp,cc,eR,eC,impR,impC,X:0}}
+function monthStats(o,mk){const M=o.m[mk]||{d:{}},base=+(M.target||o.target||0),vd=base?vacFor(o,mk):0,vh=vd*wkH(o,base)/7,tg=base?Math.max(0,Math.round((base-vh)*60)/60):0,days=M.d||{};let h=0,n=0,hC=0;const pr=+(M.price!=null?M.price:(o.price||0)),cc=!!o.catCnt,cnt=[],apart=[],LN=[];
+ for(const k in days){let dt=0;dayEnts(days[k]).forEach(en=>{const x=entHours(en);if(!(x>0))return;dt+=x;h+=x;const c=en.em==="c",E=c?"c":"r";if(c)hC+=x;
+  if(+en.p>0){if(en.pc)cnt.push({x,pr:+en.p,em:E,ord:2,sp:1});else apart.push({x,pr:+en.p,em:E,lab:"Horas a otro precio"})}
+  else if(c&&!cc)apart.push({x,pr,em:"c",lab:"Horas de catering"});else cnt.push({x,pr,em:E,ord:c?1:0})});if(dt>0)n++}
+ cnt.sort((a,b)=>a.ord-b.ord);let rem=tg,ex=0,cT=0;cnt.forEach(c=>{cT+=c.x;if(!tg)return;const use=Math.min(rem,c.x);rem-=use;const ov=c.x-use;if(ov>0){ex+=ov;LN.push({em:c.em,lab:c.sp?"Horas extra a otro precio":"Horas extra",h:ov,pr:c.pr})}});
+ apart.forEach(a=>LN.push({em:a.em,lab:a.lab,h:a.x,pr:a.pr}));const lines=lnGroup(LN);
+ const hR=h-hC,XL=xList(o,mk),eC=XL.filter(x=>x.em==="c").reduce((a,x)=>a+(+x.a||0),0),e=XL.reduce((a,x)=>a+(+x.a||0),0),eR=e-eC,
+  sR=lines.filter(l=>l.em==="r").reduce((a,l)=>a+l.amt,0),sC=lines.filter(l=>l.em==="c").reduce((a,l)=>a+l.amt,0),hCp=lines.filter(l=>l.em==="c").reduce((a,l)=>a+l.h,0),impR=sR+eR,impC=sC+eC;
+ return{h,e,tg,n,ex,pr,exe:sR+sC,tot:impR+impC,left:tg?Math.max(0,tg-cT):0,base,vd,vh,hR,hC,hCp,cc,eR,eC,impR,impC,lines,X:0}}
+function lnGroup(L){const G={};L.forEach(l=>{const k=l.em+"|"+l.lab+"|"+l.pr;G[k]=G[k]||{em:l.em,lab:l.lab,pr:l.pr,h:0};G[k].h+=l.h});return Object.values(G).map(g=>Object.assign(g,{amt:g.h*g.pr}))}
 function schedFor(iso){const day=(D.days||[]).find(x=>x.iso===iso);if(!day)return null;const ss=myRows(day).filter(x=>!x.r.s).flatMap(x=>segs(x.r));return ss.length?ss.map(s=>[s.a,s.b>=24?24:s.b]):null}
 function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!HM){const k0=pKey(now).split("-");HM=new Date(+k0[0],+k0[1]-1,1)}{const o0=hGet(),mk0=mKey(HM),au=vacAuto(mk0);if(au!=null&&(o0.m[mk0]||{}).vac!==au&&(au||(o0.m[mk0]||{}).vac)){o0.m[mk0]=o0.m[mk0]||{d:{}};o0.m[mk0].vac=au;LS.set(HK(),JSON.stringify(o0))}}const o=hGet(),mk=mKey(HM),[PS,PE]=pRange(mk),st=monthStats(o,mk),M=o.m[mk]||{d:{}},tI=isoOf(now);
  const pct=st.tg?Math.min(100,st.h/st.tg*100):0;
@@ -428,7 +440,7 @@ function vHor(){if(isX())return vHorX();const el=$("#v-hor"),now=new Date();if(!
  const XL=xList(o,mk);h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}${x.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${x.fx?`<small>📌 Fijo todos los meses</small>`:""}</span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras en este periodo.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;let nrec=0;
  for(let dt=new Date(PS);dt<=PE;dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1)){const iso=isoOf(dt),d=dt.getDate(),rec=(M.d||{})[iso],sc=null,fut=iso>tI;if(!rec)continue;nrec++;
   const hh=dayHours(rec);let mid="";
-  if(rec){mid=`<b class="hv">${fh(hh)} h${rec.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`}
+  if(rec){mid=entsMid(rec);if(false)mid=`<b class="hv">${fh(hh)} h${rec.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`}
   else if(sc)mid=`<small class="hsg">${fut?"Horario":"Según horario"}: ${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")} (${fh(sc.reduce((a,[x,y])=>a+y-x,0))} h)</small>`;
   else mid=`<small class="hsg">—</small>`;
   h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${d}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
@@ -453,8 +465,9 @@ const isX=o=>(o||hGet()).tipo==="extra";
 function wMon(dt){const d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d}
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function allDays(o){const A={};for(const k in o.m){const d=(o.m[k]||{}).d||{};for(const iso in d)A[iso]=d[iso]}return A}
-function weekStats(o,mon){const A=allDays(o),wk="w"+isoOf(mon);let h=0,n=0,hC=0;for(let i=0;i<7;i++){const r=A[isoOf(addD(mon,i))];const x=dayHours(r);if(x>0){h+=x;n++;if(r.em==="c")hC+=x}}
- const XL=xList(o,wk),e=XL.reduce((a,x)=>a+(+x.a||0),0),eC=XL.filter(x=>x.em==="c").reduce((a,x)=>a+(+x.a||0),0),eR=e-eC,hR=h-hC,pr=+(o.price||0);return{h,n,e,pr,he:h*pr,tot:h*pr+e,wk,hR,hC,eR,eC,ex:hR,hCp:hC,impR:hR*pr+eR,impC:hC*pr+eC,X:1}}
+function weekStats(o,mon){const A=allDays(o),wk="w"+isoOf(mon),pr=+(o.price||0),LN=[];let h=0,n=0,hC=0;for(let i=0;i<7;i++){const r=A[isoOf(addD(mon,i))];let dt=0;dayEnts(r).forEach(en=>{const x=entHours(en);if(!(x>0))return;dt+=x;h+=x;const c=en.em==="c";if(c)hC+=x;const sp=+en.p>0;LN.push({em:c?"c":"r",lab:sp?"Horas a otro precio":"Horas",h:x,pr:sp?+en.p:pr})});if(dt>0)n++}
+ const lines=lnGroup(LN),XL=xList(o,wk),e=XL.reduce((a,x)=>a+(+x.a||0),0),eC=XL.filter(x=>x.em==="c").reduce((a,x)=>a+(+x.a||0),0),eR=e-eC,hR=h-hC,he=lines.reduce((a,l)=>a+l.amt,0),sR=lines.filter(l=>l.em==="r").reduce((a,l)=>a+l.amt,0),sC=he-sR;
+ return{h,n,e,pr,he,tot:he+e,wk,hR,hC,eR,eC,ex:hR,hCp:hC,impR:sR+eR,impC:sC+eC,lines,X:1}}
 const fdd=d=>d.getDate()+" "+MNC[d.getMonth()].toLowerCase();
 function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o=hGet(),mon=HW,sun=addD(mon,6),pay=addD(mon,7),st=weekStats(o,mon),A=allDays(o),tI=isoOf(now),first=isoOf(mon)<=XMIN;
  let h=`<div class="card hsum"><div class="cnav hnav"><button id="hp" ${first?"disabled":""}>‹</button><b id="hpk" class="hpk">Semana del ${fdd(mon)} al ${fdd(sun)} <span class="hcar">▾</span><small class="hper">💶 Se cobra la semana del ${fdd(pay)}</small></b><button id="hn">›</button></div>
@@ -467,7 +480,7 @@ function vHorX(){const el=$("#v-hor"),now=new Date();if(!HW)HW=wMon(now);const o
  const XL=xList(o,st.wk);
  h+=`<button class="reqb" id="hadd1">➕ Apuntar horas</button><div class="card"><div class="tsec">EXTRAS <button class="xadd" id="xadd">+ Añadir extra</button></div>${XL.length?XL.map(x=>`<button class="hrw" data-x="${eh(x.id)}"><span class="hmid"><b class="hv" style="font-size:15px">${eh(x.n||"Extra")}${x.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b></span><b class="xam">${feur(+x.a||0)}</b><span class="hgo">›</span></button>`).join(""):`<div class="empty" style="padding:14px 10px">Sin extras esta semana.</div>`}</div><div class="card"><div class="tsec">HORAS APUNTADAS</div>`;
  let nrec=0;for(let i=0;i<7;i++){const dt=addD(mon,i),iso=isoOf(dt),rec=A[iso];if(!rec)continue;nrec++;const fut=iso>tI;
-  const mid=`<b class="hv">${fh(dayHours(rec))} h${rec.em==="c"?' <span class="hcat">🍽️ Catering</span>':""}</b>${rec.t&&rec.t.length?`<small>${rec.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")}</small>`:""}${rec.n?`<small class="hob">📝 ${eh(rec.n)}</small>`:""}`;
+  const mid=entsMid(rec);
   h+=`<button class="hrw${iso===tI?" htd":""}${fut?" hfu":""}" data-d="${iso}"><span class="hdd"><small>${DS[dt.getDay()]}</small><b>${dt.getDate()}</b></span><span class="hmid">${mid}</span><span class="hgo">›</span></button>`}
  if(!nrec)h+=`<div class="empty" style="padding:22px 10px">Todavía no has apuntado horas esta semana.</div>`;h+=`</div>`;
  if(!Object.keys(o.m).length&&CFGA&&CFGA.form)h+=`<div class="card" style="padding:14px 16px"><b>¿Has cambiado de móvil?</b><div style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Si ya tenías horas apuntadas en otro móvil, puedes recuperarlas.</div><button class="reqb" id="hrec" style="margin:0">↩️ Recuperar mis horas</button></div>`;
@@ -507,12 +520,12 @@ function nudges(){const el=$("#nudge");if(!el||!D||!ME)return;const t=new Date()
   if(n==="h"){LS.set("hy_nh",b.dataset.d);b.closest(".ndg").remove();go("hor");hEdit(b.dataset.d);return}
   if(n==="hx")LS.set("hy_nh",b.dataset.d);b.closest(".ndg").remove()}}
 
-function hDet(st,o,key){const L=xList(o,key),xR=L.filter(x=>x.em!=="c"),xC=L.filter(x=>x.em==="c"),pr=st.pr,s=document.createElement("div");s.className="sheet";
- const ln=(t,v,b)=>`<div class="dln${b?" b":""}"><span>${t}</span><b>${v}</b></div>`,xs=L2=>L2.map(x=>ln("• "+eh(x.n||"Extra"),feur(+x.a||0))).join("");
- const hrsR=st.X?ln("Horas: "+fh(st.hR)+" h × "+(pr?feur(pr):"—"),feur(st.hR*pr)):ln("Horas extra: "+fh(st.ex)+" h × "+(pr?feur(pr):"—"),feur(st.ex*pr));
+function hDet(st,o,key){const L=xList(o,key),xR=L.filter(x=>x.em!=="c"),xC=L.filter(x=>x.em==="c"),s=document.createElement("div");s.className="sheet";
+ const ln=(t,v,b)=>`<div class="dln${b?" b":""}"><span>${t}</span><b>${v}</b></div>`,xs=L2=>L2.map(x=>ln("• "+eh(x.n||"Extra"),feur(+x.a||0))).join(""),ls=E=>(st.lines||[]).filter(l=>l.em===E).map(l=>ln(l.lab+": "+fh(l.h)+" h × "+(l.pr?feur(l.pr):"—"),feur(l.amt))).join("");
+ const lR=ls("r"),lC=ls("c"),none=`<div class="dln"><span style="color:var(--mu)">Nada que cobrar aquí</span><b></b></div>`;
  s.innerHTML=`<div><h3>💶 Detalle de lo que vas a cobrar</h3>
-  <div class="dbk r"><div class="dbh">🏠 Restaurante Ya</div>${hrsR}${xs(xR)}${ln("Subtotal restaurante",feur(st.impR),1)}</div>
-  <div class="dbk c"><div class="dbh">🍽️ Catering Ya</div>${st.hC||xC.length?(st.cc&&!st.X?`<div class="dln"><span style="color:var(--mu)">Has hecho ${fh(st.hC)} h de catering; cuentan para tus horas a hacer</span><b></b></div>`:"")+ln("Horas"+(st.cc&&!st.X?" que se pagan":"")+": "+fh(st.hCp)+" h × "+(pr?feur(pr):"—"),feur(st.hCp*pr))+xs(xC):`<div class="dln"><span style="color:var(--mu)">Sin horas ni extras de catering</span><b></b></div>`}${ln("Subtotal catering",feur(st.impC),1)}</div>
+  <div class="dbk r"><div class="dbh">🏠 Restaurante Ya</div>${lR||xR.length?lR+xs(xR):none}${ln("Subtotal restaurante",feur(st.impR),1)}</div>
+  <div class="dbk c"><div class="dbh">🍽️ Catering Ya</div>${st.cc&&!st.X&&st.hC?`<div class="dln"><span style="color:var(--mu)">Has hecho ${fh(st.hC)} h de catering; cuentan para tus horas a hacer</span><b></b></div>`:""}${lC||xC.length?lC+xs(xC):`<div class="dln"><span style="color:var(--mu)">Sin horas ni extras de catering</span><b></b></div>`}${ln("Subtotal catering",feur(st.impC),1)}</div>
   <div class="dtot"><span>Total</span><b>${feur(st.tot)}</b></div>
   <button class="it" id="dcx" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="dcx")s.remove()}}
@@ -526,14 +539,14 @@ function jpgPdf(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;co
   obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
  const xr=len;push("xref\n0 "+(objs)+"\n0000000000 65535 f \n");for(let i=1;i<objs;i++)push(String(offs[i]).padStart(10,"0")+" 00000 n \n");push("trailer\n<< /Size "+objs+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
  return new Blob(parts,{type:"application/pdf"})}
-async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,tg=0,xl=[],vd=0,base=0,vh=0;
- if(X){const mon=HW||wMon(new Date());PS=mon;PE=addD(mon,6);title="Semana del "+fdd(PS)+" al "+fdd(PE)+" "+PE.getFullYear();sub="Extra · Se cobra la semana del "+fdd(addD(mon,7));const st=weekStats(o,mon);pr=st.pr;xl=xList(o,st.wk)}
- else{const mk=mKey(HM||new Date());[PS,PE]=pRange(mk);title=cap(MN[PS.getMonth()])+" a "+cap(MN[PE.getMonth()])+" "+PE.getFullYear();sub="Fijo · del 26 de "+MN[PS.getMonth()]+" al 25 de "+MN[PE.getMonth()];const st=monthStats(o,mk);pr=st.pr;tg=st.tg;vd=st.vd;base=st.base;vh=st.vh;xl=xList(o,mk)}
- const A=allDays(o);for(let d=new Date(PS);d<=PE;d=addD(d,1)){const r=A[isoOf(d)];if(r&&dayHours(r)>0)rowsD.push([d,r])}
+async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,tg=0,xl=[],vd=0,base=0,vh=0,ST=null;
+ if(X){const mon=HW||wMon(new Date());PS=mon;PE=addD(mon,6);title="Semana del "+fdd(PS)+" al "+fdd(PE)+" "+PE.getFullYear();sub="Extra · Se cobra la semana del "+fdd(addD(mon,7));const st=weekStats(o,mon);ST=st;pr=st.pr;xl=xList(o,st.wk)}
+ else{const mk=mKey(HM||new Date());[PS,PE]=pRange(mk);title=cap(MN[PS.getMonth()])+" a "+cap(MN[PE.getMonth()])+" "+PE.getFullYear();sub="Fijo · del 26 de "+MN[PS.getMonth()]+" al 25 de "+MN[PE.getMonth()];const st=monthStats(o,mk);ST=st;pr=st.pr;tg=st.tg;vd=st.vd;base=st.base;vh=st.vh;xl=xList(o,mk)}
+ const A=allDays(o);for(let d=new Date(PS);d<=PE;d=addD(d,1)){dayEnts(A[isoOf(d)]).forEach(en=>{if(entHours(en)>0)rowsD.push([d,en])})}
  // Reparto por empresa (por defecto: restaurante)
- const hR=rowsD.filter(([d,r])=>r.em!=="c").reduce((a,[d,r])=>a+dayHours(r),0),hC=rowsD.filter(([d,r])=>r.em==="c").reduce((a,[d,r])=>a+dayHours(r),0);
+ const hR=ST.hR,hC=ST.hC,LR=(ST.lines||[]).filter(l=>l.em==="r"),LC=(ST.lines||[]).filter(l=>l.em==="c");
  const xR=xl.filter(x=>x.em!=="c"),xC=xl.filter(x=>x.em==="c"),sR=xR.reduce((a,x)=>a+(+x.a||0),0),sC=xC.reduce((a,x)=>a+(+x.a||0),0);
- const cc=!X&&!!o.catCnt,exR=X?hR:(tg?Math.max(0,hR-tg):0),hCp=cc&&tg?Math.max(0,hR+hC-tg)-exR:hC,impR=exR*pr,totR=impR+sR,impC=hCp*pr,totC=impC+sC,hasC=hC>0||xC.length>0;
+ const cc=!X&&!!o.catCnt,exR=LR.filter(l=>/^Horas extra/.test(l.lab)).reduce((a,l)=>a+l.h,0),totR=ST.impR,totC=ST.impC,hasC=hC>0||xC.length>0||LC.length>0;
  toast("📄 Preparando el PDF…");
  const W=1240,H=1754,M=80,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="middle";
  const F=(w,s)=>`${w} ${s}px "DM Sans",Arial,sans-serif`,tx=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||"#1b1f2a";g.textAlign=al||"left";g.fillText(t,x,y)},RED="#9b2c23",PUR="#6a3fb5",MU="#6b7280",LN="#e5e7eb";
@@ -547,14 +560,14 @@ async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,
  // tabla
  let y=M+285;const cF=M+12,cD=M+110,cE=M+245,cT=M+400,cH=M+790,cO=M+812,wO=W-M-cO-8;g.fillStyle="#f6f1f0";g.fillRect(M,y-24,W-2*M,48);
  [["Fecha",cF],["Día",cD],["Empresa",cE],["Entrada – salida",cT]].forEach(([t,x])=>tx(t,x,y,F(700,20),RED));tx("Horas",cH,y,F(700,20),RED,"right");tx("Observaciones",cO,y,F(700,20),RED);y+=48;
- const sumH=170+(hasC?270:0)+Math.max(xR.length,0)*32+xC.length*32+(vd?36:0);
+ const sumH=170+(hasC?270:0)+(xR.length+xC.length+LR.length+LC.length)*32+(vd?36:0);
  const rh=Math.max(26,Math.min(40,Math.floor((H-y-sumH-110)/Math.max(1,rowsD.length))));
  rowsD.forEach(([d,r],i)=>{const cat=r.em==="c";if(cat){g.fillStyle="#f4effc";g.fillRect(M,y-rh/2,W-2*M,rh)}else if(i%2){g.fillStyle="#fafafa";g.fillRect(M,y-rh/2,W-2*M,rh)}const fs=Math.min(21,rh-12);
   tx(p2(d.getDate())+"/"+p2(d.getMonth()+1),cF,y,F(400,fs));tx(cap(DL[d.getDay()]),cD,y,F(400,fs));
   {const lab=cat?"CATERING YA":"RESTAURANTE",ph=Math.min(26,rh-8);g.font=F(700,Math.min(14,fs-4));const pw=g.measureText(lab).width+18;rr(cE,y-ph/2,pw,ph,ph/2);if(cat){g.fillStyle=PUR;g.fill();tx(lab,cE+9,y+1,F(700,Math.min(14,fs-4)),"#fff")}else{g.strokeStyle="#d9b3ae";g.lineWidth=1.5;g.stroke();tx(lab,cE+9,y+1,F(700,Math.min(14,fs-4)),RED)}}
   tx(fit(r.t&&r.t.length?r.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · "):"Total del día",cH-cT-80,F(400,fs)),cT,y,F(400,fs),r.t&&r.t.length?"#1b1f2a":MU);
-  tx(fh(dayHours(r))+" h",cH,y,F(700,fs),cat?PUR:"#1b1f2a","right");if(cat){g.font=F(700,fs);const tw=g.measureText(fh(dayHours(r))+" h").width;g.fillStyle=PUR;g.fillRect(cH-tw,y+fs/2+1,tw,2)}
-  if(r.n)tx(fit(r.n,wO,F(400,Math.min(18,fs-2))),cO,y,F(400,Math.min(18,fs-2)),"#374151");y+=rh});
+  tx(fh(entHours(r))+" h",cH,y,F(700,fs),cat?PUR:"#1b1f2a","right");if(cat){g.font=F(700,fs);const tw=g.measureText(fh(entHours(r))+" h").width;g.fillStyle=PUR;g.fillRect(cH-tw,y+fs/2+1,tw,2)}
+  {const ob=(+r.p>0?"💶 "+feur(+r.p)+"/h"+(!X?(r.pc?" (cuenta en el mes)":" (aparte)"):"")+(r.n?" · ":""):"")+(r.n||"");if(ob)tx(fit(ob,wO,F(400,Math.min(18,fs-2))),cO,y,F(400,Math.min(18,fs-2)),"#374151")}y+=rh});
  if(!rowsD.length){tx("No hay horas apuntadas en este periodo.",M+10,y+10,F(400,22),MU);y+=50}
  g.fillStyle=LN;g.fillRect(M,y-rh/2+4,W-2*M,2);y+=26;
  // dos sueldos: restaurante y catering
@@ -565,11 +578,11 @@ async function hPdf(){const o=hGet(),X=isX(o);let PS,PE,title,sub,rowsD=[],pr=0,
  if(X){box("Horas",fh(hR)+" h",M);box("Precio hora",pr?feur(pr):"—",M+bw+12);box("Extras",feur(sR),M+2*(bw+12));box("Total a cobrar",feur(totR),M+3*(bw+12),1,RED)}
  else{box("Horas trabajadas",fh(hR)+" h",M);box("Horas a hacer",tg?fh(tg)+" h":"—",M+bw+12);box("Horas extra",exR>0?fh(exR)+" h":"0 h",M+2*(bw+12));box("Total extras",feur(totR),M+3*(bw+12),1,RED)}
  y+=106;if(!X&&vd){tx("Vacaciones: "+vd+" día"+(vd>1?"s":"")+" → horas a hacer "+fh(base)+" h − "+fh(vh)+" h = "+fh(tg)+" h",M+14,y,F(400,19),MU);y+=34}
- if(!X&&exR>0){tx((cc?"Horas extra (restaurante): ":"Horas extra: ")+fh(exR)+" h × "+(pr?feur(pr):"—")+" = "+feur(impR),M+14,y,F(400,20));y+=32}else if(X&&hR>0){tx("Horas: "+fh(hR)+" h × "+(pr?feur(pr):"—")+" = "+feur(impR),M+14,y,F(400,20));y+=32}
+ LR.forEach(l=>{tx(l.lab+": "+fh(l.h)+" h × "+(l.pr?feur(l.pr):"—")+" = "+feur(l.amt),M+14,y,F(400,20));y+=32});
  xs(xR,"#1b1f2a");
  if(hasC){y+=18;head("🍽️  CATERING YA",PUR);
   box("Horas",fh(hC)+" h",M);box("Precio hora",pr?feur(pr):"—",M+bw+12);box("Extras",feur(sC),M+2*(bw+12));box("Total a cobrar",feur(totC),M+3*(bw+12),1,PUR);
-  y+=106;if(cc){tx("Las "+fh(hC)+" h de catering cuentan para las horas a hacer: se pagan "+fh(hCp)+" h",M+14,y,F(400,19),MU);y+=30}tx("Horas: "+fh(hCp)+" h × "+(pr?feur(pr):"—")+" = "+feur(impC),M+14,y,F(400,20));y+=32;xs(xC,PUR);
+  y+=106;if(cc){tx("Las "+fh(hC)+" h de catering cuentan para las horas a hacer",M+14,y,F(400,19),MU);y+=30}LC.forEach(l=>{tx(l.lab+": "+fh(l.h)+" h × "+(l.pr?feur(l.pr):"—")+" = "+feur(l.amt),M+14,y,F(400,20));y+=32});xs(xC,PUR);
   y+=14;{const gr=g.createLinearGradient(M,y,W-M,y);gr.addColorStop(0,"#0d5c2a");gr.addColorStop(1,"#2e9e5b");g.fillStyle=gr;rr(M,y,W-2*M,60,12);g.fill();tx("TOTAL A COBRAR (Restaurante "+feur(totR)+" + Catering "+feur(totC)+")",M+18,y+31,F(700,21),"#fff");tx(feur(totR+totC),W-M-18,y+31,F(700,30),"#fff","right");y+=72}}
  tx("Generado con la app Horario Ya el "+new Date().toLocaleDateString("es-ES")+" · Horas apuntadas por el propio trabajador",W/2,H-50,F(400,17),MU,"center");
  const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)),jpg=new Uint8Array(await bl.arrayBuffer()),pdf=jpgPdf([{jpg,w:W,h:H}]);
@@ -640,7 +653,7 @@ function hNom(k,x){const o=hGet(),cur=nomFor(o,k),fx=nomFix(o,k),s=document.crea
   hPut(o2);s.remove();hHist();toast("✅ Nómina guardada: "+feur(v)+(fxo?" (fija todos los meses)":""))}}
 function hPick(PS,PE){const s=document.createElement("div");s.className="sheet";const t=new Date(),def=t<PS?PS:t>PE?PE:t;
  s.innerHTML=`<div><h3>¿Qué día quieres apuntar?</h3><input type="date" id="hpd" class="hin" min="${isoOf(PS)}" max="${isoOf(PE)}" value="${isoOf(def)}"><button class="it pri" id="hpo" style="text-align:center">Continuar</button><button class="it" id="hpc" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`;
- document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v)}}}
+ document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.id==="hpc"){s.remove();return}if(e.target.id==="hpo"){const v=$("#hpd").value;if(!v)return;s.remove();hEdit(v,dayHours(allDays(hGet())[v])>0?"new":0)}}}
 function xList(o,mk){const L=((o.m[mk]||{}).x||[]).map(x=>Object.assign({},x,{fx:0}));if(mk[0]==="w")return L;(o.fx||[]).forEach(f=>{if(f.from<=mk&&(!f.to||mk<=f.to))L.push(Object.assign({},f,{fx:1}))});return L}
 function prevK(mk){const [y,m]=mk.split("-").map(Number),d=new Date(y,m-2,1);return mKey(d)}
 function hX(mk,id){const o=hGet(),cur=id?xList(o,mk).find(x=>x.id===id):null,s=document.createElement("div");s.className="sheet";
@@ -676,32 +689,45 @@ function hTarget(mk,fp){const o=hGet(),M=o.m[mk]||{},cur=M.target||o.target||"",
  let wkDirty=!!o.wk;const wkAuto=()=>{if(wkDirty)return;const b=parseFloat(($("#htv").value||"").replace(",","."));$("#hwk").value=b>0?String(Math.round(b*12/52*100)/100).replace(".",","):""};$("#htv").addEventListener("input",wkAuto);$("#hwk").addEventListener("input",()=>{wkDirty=$("#hwk").value.trim()!=="";if(!wkDirty)wkAuto()});
  s.onclick=e=>{if(e.target===s||e.target.id==="htc"){s.remove();return}if(e.target.id!=="hts")return;const v=parseFloat(($("#htv").value||"").replace(",",".")),pv=parseFloat(($("#htp").value||"").replace(",","."));
   const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};const all=$("#htall").checked;if($("#hcc").checked)o2.catCnt=1;else delete o2.catCnt;{const vd=parseInt($("#hvd").value,10),au=vacAuto(mk),wk=parseFloat(($("#hwk").value||"").replace(",",".")),bs=v>0?v:+(o2.m[mk].target||o2.target||0);if(vd>=0&&vd<=31){if(au!=null&&vd===au)delete o2.m[mk].vacM;else if(vd!==vacFor(o2,mk)||o2.m[mk].vacM!=null)o2.m[mk].vacM=vd}if(wkDirty&&wk>0&&Math.abs(wk-bs*12/52)>0.05)o2.wk=wk;else delete o2.wk}if(v>0){o2.m[mk].target=v;if(all)o2.target=v}if(pv>=0){o2.m[mk].price=pv;if(all)o2.price=pv}hPut(o2);s.remove();vHor();toast("✅ Guardado"+(v>0?": "+fh(v)+" h":"")+(pv>=0?" · "+feur(pv)+"/h extra":""))}}
-function hEdit(iso){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec=((o.m[mk]||{}).d||{})[dd]||null,sc=null,dt=pD(iso);
- let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:(sc?sc.map(x=>x.slice()):[[12,18]]));let mode=rec&&!rec.t&&rec.h?"h":"t",em=rec&&rec.em==="c"?"c":"r";
+function entsMid(rec){const E=dayEnts(rec),one=E.length===1,tags=x=>(x.em==="c"?' <span class="hcat">🍽️ Catering</span>':"")+(+x.p>0?' <span class="hprc">💶 '+feur(+x.p)+'/h</span>':"");
+ return`<b class="hv">${fh(dayHours(rec))} h${one?tags(E[0]):""}</b>`+E.map(x=>`<small>${one?"":(x.em==="c"?"🍽️ ":"🏠 ")}${x.t&&x.t.length?x.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · "):(one?"":fh(entHours(x))+" h")}${one?"":tags(x).replace(/<span class="hcat">🍽️ Catering<\/span>/,"")}</small>${x.n?`<small class="hob">📝 ${eh(x.n)}</small>`:""}`).join("")}
+function hEdit(iso,idx){const o=hGet(),mk=pKey(pD(iso)),dd=iso,rec0=((o.m[mk]||{}).d||{})[dd]||null,ENTS=dayEnts(rec0).map(x=>Object.assign({},x)),dt=pD(iso);
+ if(idx===undefined)idx=0;if(idx!=="new"&&!ENTS[idx])idx=ENTS.length?0:"new";const rec=idx==="new"?null:ENTS[idx],sc=null;
+ let T=rec&&rec.t&&rec.t.length?rec.t.map(x=>x.slice()):(rec&&rec.h?[]:[[12,18]]);let mode=rec&&!(rec.t&&rec.t.length)&&rec.h?"h":"t",em=rec&&rec.em==="c"?"c":"r",sp=!!(rec&&+rec.p>0),pc=!!(rec&&rec.pc);
  const s=document.createElement("div");s.className="sheet";document.body.appendChild(s);
- const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):($("#hhv")?(hmv()||0):((rec&&rec.h)||0));
-  s.innerHTML=`<div><h3>${DL[dt.getDay()][0].toUpperCase()+DL[dt.getDay()].slice(1)} ${dt.getDate()} de ${MN[dt.getMonth()]}</h3>
+ const others=ENTS.map((x,i)=>[x,i]).filter(([x,i])=>i!==idx);
+ const chip=(x,i)=>`<button class="hech" data-go="${i}">${x.em==="c"?"🍽️":"🏠"} ${x.t&&x.t.length?x.t.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · "):fh(entHours(x))+" h"}${+x.p>0?" · 💶 "+feur(+x.p)+"/h":""} <span>✎</span></button>`;
+ const draw=()=>{const tot=mode==="t"?T.reduce((a,[x,y])=>a+((y<=x?y+24:y)-x),0):($("#hhv")?(hmv()||0):((rec&&rec.h)||0));const pv=$("#hpv")?$("#hpv").value:(rec&&+rec.p>0?String(rec.p).replace(".",","):"");
+  s.innerHTML=`<div><h3>${DL[dt.getDay()][0].toUpperCase()+DL[dt.getDay()].slice(1)} ${dt.getDate()} de ${MN[dt.getMonth()]}${idx==="new"&&ENTS.length?' <small class="hnew">· otro apunte</small>':""}</h3>
+   ${others.length?`<div class="hechs"><small>Otros apuntes de este día:</small>${others.map(([x,i])=>chip(x,i)).join("")}</div>`:""}
    <div class="seg"><button data-md="t" class="${mode==="t"?"on":""}">Entrada y salida</button><button data-md="h" class="${mode==="h"?"on":""}">Total de horas</button></div>
-   ${mode==="t"?`<div id="htr">${T.map(([a,b],i)=>`<div class="htr"><input type="time" data-i="${i}" data-k="0" value="${tfm(a)}"><span>a</span><input type="time" data-i="${i}" data-k="1" value="${tfm(b)}"><button data-rm="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div><button class="hadd" id="hadd">+ Añadir otro tramo (p. ej. la noche)</button>${sc?`<button class="hadd" id="hsc">↺ Poner lo del horario (${sc.map(([a,b])=>tfm(a)+"–"+tfm(b)).join(" · ")})</button>`:""}`
-   :(()=>{const hv=rec&&rec.h&&!rec.t?Math.round(rec.h*60):null;return`<div class="hhm"><input id="hhv" class="hin" inputmode="numeric" placeholder="Horas" value="${hv!==null?Math.floor(hv/60):""}"><span>h</span><input id="hmv" class="hin" inputmode="numeric" maxlength="2" placeholder="Min" value="${hv!==null&&hv%60?hv%60:""}"><span>min</span></div>`})()}
+   ${mode==="t"?`<div id="htr">${T.map(([a,b],i)=>`<div class="htr"><input type="time" data-i="${i}" data-k="0" value="${tfm(a)}"><span>a</span><input type="time" data-i="${i}" data-k="1" value="${tfm(b)}"><button data-rm="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div><button class="hadd" id="hadd">+ Añadir otro tramo (p. ej. la noche)</button>`
+   :(()=>{const hv=rec&&rec.h&&!(rec.t&&rec.t.length)?Math.round(rec.h*60):null;return`<div class="hhm"><input id="hhv" class="hin" inputmode="numeric" placeholder="Horas" value="${hv!==null?Math.floor(hv/60):""}"><span>h</span><input id="hmv" class="hin" inputmode="numeric" maxlength="2" placeholder="Min" value="${hv!==null&&hv%60?hv%60:""}"><span>min</span></div>`})()}
    <div class="hemp"><span>¿Dónde?</span><button data-em="r" class="${em==="r"?"on":""}">🏠 Restaurante</button><button data-em="c" class="${em==="c"?"on":""}">🍽️ Catering Ya</button></div>
-   <div class="htot">Total del día: <b>${fh(tot)} h</b></div>
+   <label class="hchk"><input type="checkbox" id="hspc" ${sp?"checked":""}> 💶 Estas horas se pagan a otro precio (p. ej. Navidad)</label>
+   ${sp?`<div class="hspb"><label class="hlb">Precio por hora de estas horas (€)</label><input id="hpv" class="hin" inputmode="decimal" placeholder="Ej. 15" value="${eh(pv)}">${isX(o)?"":`<div class="hemp hpc"><button data-pc="0" class="${pc?"":"on"}">Se pagan aparte</button><button data-pc="1" class="${pc?"on":""}">Cuentan para mis horas a hacer</button></div><small class="hpcn">${pc?"Cuentan para tus horas del mes; si te salen horas extra, se pagan a este precio.":"No cuentan para tus horas del mes: se pagan todas a este precio."}</small>`}</div>`:""}
+   <div class="htot">Total${ENTS.length>1||idx==="new"&&ENTS.length?" de este apunte":" del día"}: <b>${fh(tot)} h</b></div>
    <textarea id="hno" maxlength="300" placeholder="Observaciones">${eh(rec&&rec.n||"")}</textarea>
-   <button class="it pri" id="hsv" style="text-align:center">Guardar</button>${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">Borrar este día</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
- const keep=()=>{const n=$("#hno"),e=$("#heu");return{n:n?n.value:"",e:e?e.value:""}};
+   <button class="it pri" id="hsv" style="text-align:center">Guardar</button>
+   <button class="hadd hmore" id="hsv2">➕ Guardar y añadir otro apunte este día (p. ej. catering)</button>
+   ${rec?`<button class="it" id="hdl" style="text-align:center;color:#c62828">${ENTS.length>1?"Borrar este apunte":"Borrar este día"}</button>`:""}<button class="it" id="hcx" style="background:none;text-align:center;color:var(--mu)">Cancelar</button></div>`};
+ const keep=()=>{const n=$("#hno");return{n:n?n.value:"",hv:$("#hhv")?$("#hhv").value:null,mv:$("#hmv")?$("#hmv").value:null}},back=k=>{$("#hno").value=k.n;if(k.hv!==null&&$("#hhv")){$("#hhv").value=k.hv;$("#hmv").value=k.mv;const tb=s.querySelector(".htot b");if(tb)tb.textContent=fh(hmv()||0)+" h"}};
  draw();
- s.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();$("#hno").value=k.n});
+ s.addEventListener("change",e=>{if(e.target.id==="hspc"){const k=keep();sp=e.target.checked;draw();back(k);return}const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const v=tsp(e.target.value);if(v===null)return;T[+i][+e.target.dataset.k]=v===0&&+e.target.dataset.k===1?24:v;const k=keep();draw();back(k)});
  s.addEventListener("input",e=>{if(e.target.id==="hhv"||e.target.id==="hmv"){const t=s.querySelector(".htot b");if(t)t.textContent=fh(hmv()||0)+" h"}});
- s.onclick=e=>{const t=e.target;if(t===s||t.id==="hcx"){s.remove();return}const k=keep();
-  if(t.dataset.em){const hv0=$("#hhv")?$("#hhv").value:null,mv0=$("#hmv")?$("#hmv").value:null;em=t.dataset.em;draw();$("#hno").value=k.n;if(hv0!==null&&$("#hhv")){$("#hhv").value=hv0;$("#hmv").value=mv0;const tb=s.querySelector(".htot b");if(tb)tb.textContent=fh(hmv()||0)+" h"}return}
-  if(t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;return}
-  if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();$("#hno").value=k.n;return}
-  if(t.id==="hsc"){T=sc.map(x=>x.slice());draw();$("#hno").value=k.n;return}
-  if(t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();$("#hno").value=k.n;return}
-  if(t.id==="hdl"){const o2=hGet();if(o2.m[mk]&&o2.m[mk].d)delete o2.m[mk].d[dd];hPut(o2);s.remove();vHor();toast("🗑️ Día borrado");return}
-  if(t.id==="hsv"){const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const e2=parseFloat(String(k.e).replace(",","."))||0,r={};
-   if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return}r.t=T}else{const hv=hmv();if(!(hv>=0)){toast("Pon las horas y los minutos (de 0 a 59)");$("#hhv").focus();return}r.h=Math.round(hv*10000)/10000}
-   if(k.n.trim())r.n=k.n.trim();if(e2)r.e=e2;if(em==="c")r.em="c";o2.m[mk].d[dd]=r;hPut(o2);s.remove();vHor();toast("✅ Guardado: "+fh(dayHours(r))+" h")}}}
+ const build=()=>{const r={};if(mode==="t"){if(!T.length){toast("Añade al menos un tramo");return null}r.t=T}else{const hv=hmv();if(!(hv>=0)){toast("Pon las horas y los minutos (de 0 a 59)");$("#hhv").focus();return null}r.h=Math.round(hv*10000)/10000}
+  const k=keep();if(k.n.trim())r.n=k.n.trim();if(em==="c")r.em="c";if(sp){const p=pEur($("#hpv")&&$("#hpv").value);if(!(p>0)){toast("Pon el precio por hora de estas horas");$("#hpv").focus();return null}r.p=p;if(pc&&!isX(o))r.pc=1}return r};
+ const store=L=>{const o2=hGet();o2.m[mk]=o2.m[mk]||{d:{}};o2.m[mk].d=o2.m[mk].d||{};const C=L.filter(Boolean).map(x=>{const y=Object.assign({},x);delete y.more;return y});if(!C.length)delete o2.m[mk].d[dd];else{const m0=C[0];if(C.length>1)m0.more=C.slice(1);o2.m[mk].d[dd]=m0}hPut(o2)};
+ s.onclick=e=>{const t=e.target.closest("button")||e.target;if(e.target===s||t.id==="hcx"){s.remove();return}const k=keep();
+  if(t.dataset&&t.dataset.go!==undefined){s.remove();hEdit(iso,+t.dataset.go);return}
+  if(t.dataset&&t.dataset.pc!==undefined){pc=t.dataset.pc==="1";draw();back(k);return}
+  if(t.dataset&&t.dataset.em){em=t.dataset.em;draw();back(k);return}
+  if(t.dataset&&t.dataset.md){mode=t.dataset.md;draw();$("#hno").value=k.n;return}
+  if(t.id==="hadd"){const L=T[T.length-1];T.push(L?[Math.min(23,L[1]+2),24]:[12,18]);draw();back(k);return}
+  if(t.dataset&&t.dataset.rm!==undefined){T.splice(+t.dataset.rm,1);draw();back(k);return}
+  if(t.id==="hdl"){const L=ENTS.slice();L.splice(idx,1);store(L);s.remove();vHor();toast(ENTS.length>1?"🗑️ Apunte borrado":"🗑️ Día borrado");return}
+  if(t.id==="hsv"||t.id==="hsv2"){const r=build();if(!r)return;const L=ENTS.slice();if(idx==="new")L.push(r);else L[idx]=r;store(L);s.remove();vHor();toast("✅ Guardado: "+fh(entHours(r))+" h");if(t.id==="hsv2")setTimeout(()=>hEdit(iso,"new"),150)}}}
+
 /* copia cifrada */
 async function hKey(code,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
