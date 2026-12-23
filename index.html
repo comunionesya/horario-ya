@@ -86,15 +86,19 @@ nav button.on{color:var(--ac)}
 .bar{display:grid;grid-template-columns:repeat(18,1fr);height:9px;border-radius:5px;overflow:hidden;background:var(--hd);margin-top:4px}
 .bar span{display:block}
 .grid{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card)}
-.grid table{border-collapse:separate;border-spacing:0;min-width:1060px;width:100%;table-layout:fixed;font:700 11px "DM Sans",Arial,sans-serif}
+.grid{--nw:150px;--kw:30px;--ew:58px;--cw:46px}@media(max-width:700px){.grid{--nw:104px;--kw:24px;--ew:46px;--cw:40px}}
+.grid table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font:700 11px "DM Sans",Arial,sans-serif}
 .grid th,.grid td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);height:27px;padding:0;text-align:center;white-space:nowrap;overflow:hidden;color:#000}
 .grid th{background:var(--hd);color:var(--mu);font-weight:600;font-size:11px;letter-spacing:.03em}
 .grid th.gh{position:sticky;left:0;z-index:3}
 .grid td.gn{text-align:right;padding:0 8px;font-weight:700;font-size:13px;position:sticky;left:0;background:var(--card);z-index:2;color:var(--fg)}
-.grid td.gk{font-weight:700;font-size:12px;position:sticky;left:150px;z-index:2;background:var(--card);color:var(--mu)}
-.grid th.ghk{position:sticky;left:150px;z-index:3}
+.grid td.gk{font-weight:700;font-size:12px;position:sticky;left:var(--nw);z-index:2;background:var(--card);color:var(--mu)}
+.grid th.ghk{position:sticky;left:var(--nw);z-index:3}
+.grid th.gent,.grid td.ge{position:sticky;left:calc(var(--nw) + var(--kw));box-shadow:4px 0 6px -4px rgba(0,0,0,.35)}.grid th.gent{z-index:3;color:var(--fg);font-weight:700}
+.grid td.ge{z-index:2;font-weight:800;font-size:13px;line-height:1.15;background:var(--card);color:var(--fg);border-right:2px solid var(--mu)}
+@media(max-width:700px){.grid td.gn{font-size:12px;line-height:1.1;padding:2px 5px;white-space:normal;overflow-wrap:anywhere}}
 .grid tr.mine td.gn{box-shadow:inset 4px 0 0 var(--ac);text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:2px}
-.grid td.lg{overflow:visible;text-align:left;padding-left:3px;position:relative;z-index:1}
+.grid td.lg{overflow:visible;text-align:left}.grid td.lg span{position:sticky;left:calc(var(--nw) + var(--kw) + var(--ew) + 4px);display:inline-block;max-width:min(100%,96px);padding:1px 4px;white-space:normal;line-height:1.1;vertical-align:middle}
 .grid .sepb td{height:8px;background:var(--hd);border:0}
 .boxes{display:flex;flex-direction:column;gap:10px;padding:12px 14px}
 .box{border:2px solid #ffc000;background:#fff8e1;border-radius:12px;padding:10px 14px;color:#3a2a00;font-size:13.5px}
@@ -325,7 +329,7 @@ function tip(){const st=window.matchMedia("(display-mode: standalone)").matches|
 function myRows(day){const out=[];day.tables.forEach(t=>t.rows.forEach(r=>{if(nz(r.n)===nz(ME))out.push({t,r})}));return out}
 function calOf(iso){return((D.cal||{})[ME]||[]).filter(e=>e[0]===iso)}
 function segsR(r){const a=r.r||[],o=[];if(a.length>=3&&a[1]!==""&&a[1]!=null)o.push({p:a[0]||"",a:+a[1],b:+a[2]});if(a.length>6&&a[5]!==""&&a[5]!=null)o.push({p:a[4]||"",a:+a[5],b:+a[6]});return o}
-const tm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec((t||"").trim());return m?(+m[1]===0?24:+m[1])+(+m[2])/60:null};
+const tm=t=>{const m=/^(\d{1,2})[:.](\d{2})(?:\s*(?:ok|cierre))*$/i.exec((t||"").trim());return m?(+m[1]===0?24:+m[1])+(+m[2])/60:null};
 function segs(r){const cs=(r.c||[]).filter(c=>c[1]&&!/^#f{3}(f{3})?$/i.test(c[1])).sort((x,y)=>x[0]-y[0]);if(!cs.length)return segsR(r);const g=[];cs.forEach(c=>{const L=g[g.length-1];if(L&&c[0]===L[L.length-1][0]+1)L.push(c);else g.push([c])});
  const R=segsR(r);return g.map(G=>{const f=G[0],l=G[G.length-1],a=tm(f[2])??f[0],b=tm(l[2])??l[0];const near=R.slice().sort((x,y)=>Math.abs(x.a-a)-Math.abs(y.a-a))[0];const lab=G.map(c=>(c[2]||"").trim()).find(t=>t&&tm(t)===null)||"";return{p:(near&&Math.abs(near.a-a)<=2&&near.p)?near.p:lab,a,b:b<=a?Math.max(b,a):b}})}
 function cellTags(r,ex){const s=new Set();(r.c||[]).forEach(c=>{const t=(c[2]||"").trim();if(t&&!/^\d{1,2}:\d{2}$/.test(t)&&!ex.some(e=>nz(e)===nz(t)))s.add(t)});return[...s]}
@@ -360,10 +364,13 @@ function vEq(){const el=$("#v-eq"),days=D.days||[],t=isoOf(new Date());if(!days.
    tb.rows.forEach(r=>{if(!r.n)return;const ss=segs(r),mine=nz(r.n)===nz(ME);let bar="";for(let hh=7;hh<=24;hh++){const c=(r.c||[]).find(x=>x[0]===hh);bar+=`<span style="background:${c&&c[1]?c[1]:"transparent"}"></span>`}
     const lbl=ss.map(s=>`${T(s.a)}–${s.b>=24?"0:00":T(s.b)}${s.p?` <i>${eh(s.p)}</i>`:""}`).join(" · ");const tg=cellTags(r,ss.map(s=>s.p));
     h+=`<div class="pr${mine?" mine":""}"><div class="pn${r.s?" strike":""}">${r.nc?`<em style="background:${NC[r.nc]}"></em>`:""}${eh(r.n)}</div><div class="pt"><small>${lbl||"—"}${tg.length?` <i>· ${eh(tg.join(" · "))}</i>`:""}</small><div class="bar">${bar}</div></div></div>`})})}
- else{h+=`<div class="grid"><table><colgroup><col style="width:150px"><col style="width:30px">${"<col>".repeat(18)}</colgroup>`;day.tables.forEach((tb,ti)=>{if(ti)h+=`<tr class="sepb"><td colspan="20"></td></tr>`;h+=`<tr><th class="gh">${eh(tb.hd)}</th><th class="ghk"></th>${[...Array(18)].map((_,i)=>`<th>${T(7+i)}</th>`).join("")}</tr>`;
+ else{let H1=24,H0=7;day.tables.forEach(tb=>tb.rows.forEach(r=>(r.c||[]).forEach(c=>{H0=Math.min(H0,c[0])})));H1=Math.max(18,...day.tables.flatMap(tb=>tb.rows.flatMap(r=>(r.c||[]).map(c=>c[0]))));const NH=H1-H0+1;
+   h+=`<div class="grid"><table style="min-width:calc(var(--nw) + var(--kw) + var(--ew) + ${NH} * var(--cw))"><colgroup><col style="width:var(--nw)"><col style="width:var(--kw)"><col style="width:var(--ew)">${"<col>".repeat(NH)}</colgroup>`;day.tables.forEach((tb,ti)=>{if(ti)h+=`<tr class="sepb"><td colspan="${NH+3}"></td></tr>`;h+=`<tr><th class="gh">${eh(tb.hd)}</th><th class="ghk"></th><th class="gent">Entra</th>${[...Array(NH)].map((_,i)=>`<th>${T(H0+i)}</th>`).join("")}</tr>`;
    tb.rows.forEach(r=>{const mp={};(r.c||[]).forEach(c=>mp[c[0]]=c);const kb=r.kc==="or"?"#ffc000":NC[r.kc]||"",mine=r.n&&nz(r.n)===nz(ME);
-    h+=`<tr class="${mine?"mine":""}"><td class="gn${r.s?" strike":""}" style="${r.nc?"background:"+NC[r.nc]+";color:#000":""}">${eh(r.n)}</td><td class="gk" style="${kb?"background:"+kb+";color:#000":""}">${eh(r.num)}</td>`;
-    for(let hh=7;hh<=24;hh++){const c=mp[hh],bg=c&&c[1]?c[1]:"",tx=c?c[2]:"";h+=`<td class="${tx.length>7?"lg":""}" style="${bg?"background:"+bg+(lum(bg)<.4?";color:#fff":""):""}">${eh(tx)}</td>`}h+=`</tr>`})});h+=`</table></div>`}
+    h+=`<tr class="${mine?"mine":""}"><td class="gn${r.s?" strike":""}" style="${r.nc?"background:"+NC[r.nc]+";color:#000":""}">${eh(r.n)}</td><td class="gk" style="${kb?"background:"+kb+";color:#000":""}">${eh(r.num)}</td><td class="ge">${r.n?segs(r).map(s=>T(s.a)).join("<br>"):""}</td>`;
+    /* un texto (puesto, sala) ocupa las celdas vacías del mismo color que le siguen, para que se lea entero */
+    for(let hh=H0;hh<=H1;hh++){const c=mp[hh],bg=c&&c[1]?c[1]:"",tx=c?c[2]:"";let sp=1;if(tx&&tm(tx)===null)while(hh+sp<=H1&&!((mp[hh+sp]||[])[2])&&((mp[hh+sp]||[])[1]||"")===bg)sp++;
+     h+=`<td${sp>1?` colspan="${sp}"`:""} class="${tx&&tm(tx)===null?"lg":""}" style="${bg?"background:"+bg+(lum(bg)<.4?";color:#fff":""):""}">${tx&&tm(tx)===null?`<span>${eh(tx)}</span>`:eh(tx)}</td>`;hh+=sp-1}h+=`</tr>`})});h+=`</table></div>`}
  if(day.boxes&&day.boxes.length)h+=`<div class="boxes">${day.boxes.map(b=>`<div class="box"><b>${eh(b.t)}</b>${b.s?`<span>${eh(b.s)}</span>`:""}${b.l.length?`<ul>${b.l.map(x=>`<li>${eh(x)}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>`;
  h+=`</div>`;el.innerHTML=h;
  $("#eqdays").onclick=e=>{const b=e.target.closest("button[data-d]");if(b){EQD=b.dataset.d;vEq()}};
