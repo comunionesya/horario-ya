@@ -189,6 +189,31 @@ nav button.on{color:var(--ac)}
 .hwin{cursor:pointer}.hwin span small{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}.dbk{border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--hd)}.dbk .dbh{font-weight:800;margin:0 0 6px}.dbk.r .dbh{color:var(--ac)}.dbk.c .dbh{color:#6a3fb5}.dln{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.dln.b{border-top:1px solid var(--bd);margin-top:4px;padding-top:7px}.dtot{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#0d5c2a,#2e9e5b);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 6px;font-weight:700}.dtot b{font-size:22px}
 .hinc{background:#fff7e6;border:1px solid #ffd98a;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.hinh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hinh button{background:var(--ac);color:#fff;font-weight:700;border-radius:10px;padding:7px 10px;font-size:13px}.hinc>button{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-size:14px}.hinc small{color:var(--mu)}
 .hechs{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.hechs small{color:var(--mu);font-weight:600}.hech{display:flex;justify-content:space-between;background:var(--hd);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13.5px;text-align:left}.hech span{color:var(--ac)}.hnew{font-size:13px;color:var(--mu);font-weight:600}.hmore{display:block;width:100%;text-align:center;margin:8px 0 2px}.hspb{background:#fff7e6;border:1px solid #ffd98a;border-radius:12px;padding:8px 10px;margin:4px 0 8px}.hspb .hin{margin-bottom:6px}.hpc button{font-size:12.5px}.hpcn{color:var(--mu);font-size:12px}.hprc{font-size:11px;font-weight:700;color:#8a5a00;background:#fff1cc;border-radius:8px;padding:1px 6px;margin-left:4px}
+
+/* ---------- Navidad (del 23/12 al 6/01; se quita sola el 7/01) ---------- */
+.logo{background:none!important;clip-path:inset(6.5% round 24%);transform:scale(1.14)}
+header.xmas{overflow:hidden;padding-bottom:22px}
+header.xmas::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 80px 12px,#fff,transparent),radial-gradient(2px 2px at 150px 50px,#fff,transparent),radial-gradient(1.5px 1.5px at 210px 22px,#fff,transparent),radial-gradient(2px 2px at 280px 44px,#fff,transparent),radial-gradient(1.5px 1.5px at 340px 16px,#fff,transparent),radial-gradient(1.5px 1.5px at 120px 70px,#fff,transparent),radial-gradient(2px 2px at 310px 74px,#fff,transparent);background-size:360px 90px;opacity:.55;animation:xsn 9s linear infinite}
+header.xmas .hrow{position:relative;z-index:1}
+@keyframes xsn{from{background-position:0 -90px}to{background-position:0 0}}
+.xlights{position:absolute;left:0;right:0;bottom:2px;height:18px;pointer-events:none}
+.xlights svg{width:100%;height:18px;display:block}
+.xlights i{position:absolute;width:7px;height:10px;border-radius:50% 50% 45% 45%;box-shadow:0 0 8px 2px currentColor;animation:xbl 1.6s ease-in-out infinite alternate}
+@keyframes xbl{from{opacity:1}to{opacity:.45}}
+.xtag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 8px;vertical-align:middle;font-family:"DM Sans",sans-serif;letter-spacing:0}
+.xmov{position:fixed;inset:0;z-index:90;background:rgba(20,6,5,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:22px;animation:xmf .35s ease}
+@keyframes xmf{from{opacity:0}to{opacity:1}}
+.xmc{position:relative;overflow:hidden;width:min(380px,100%);border-radius:26px;background:linear-gradient(160deg,#3d0f0c 0%,#6b1e17 55%,#9b2c23 100%);color:#fff;text-align:center;padding:34px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:xmu .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes xmu{from{transform:translateY(30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.xmc .lg{width:64px;height:64px;clip-path:inset(6.5% round 24%);transform:scale(1.14)}
+.xmc h2{margin:16px 0 6px;font:700 30px/1.1 Outfit,"DM Sans",sans-serif;letter-spacing:-.02em}
+.xmc h2 span{display:block;font-size:17px;font-weight:600;opacity:.85;margin-top:6px;letter-spacing:0}
+.xmc p{margin:14px 4px 22px;font-size:15px;line-height:1.5;opacity:.92}
+.xmc .gold{color:#f6d27a}
+.xmc button{position:relative;z-index:1;width:100%;padding:14px;border-radius:14px;background:#fff;color:#6b1e17;font:700 16px "DM Sans",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.xmc .fl{position:absolute;color:#fff;opacity:.5;pointer-events:none;animation:xms linear infinite}
+@keyframes xms{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(560px) rotate(240deg)}}
+.xmc .tr{position:absolute;bottom:-6px;font-size:54px;opacity:.18}
 </style>
 </head>
 <body>
@@ -284,7 +309,7 @@ function start(){$("#loading").classList.add("hidden");
  if(D.me)ME=D.me;else if(!ME||!allNames().some(n=>nz(n)===nz(ME)))return showPicker();
  ["#hdr","#main","#nav"].forEach(s=>$(s).classList.remove("hidden"));
  $("#mebtn").textContent=ME;$("#hsub").textContent="Publicado el "+(D.at||"");
- tip();pushCard();go(VIEW);hRestore().then(hCodeCheck);setTimeout(nudges,600);if(CFGA&&CFGA.form&&!LS.get("hy_push")&&!LS.get("hy_pushx")&&!LS.get("hy_wiz")&&(pushOK()||isIOS()||notChrome())){LS.set("hy_wiz","1");setTimeout(()=>{if(!$(".sheet"))pushWiz()},1800)}}
+ tip();pushCard();go(VIEW);hRestore().then(hCodeCheck);setTimeout(nudges,600);setTimeout(xmas,700);if(CFGA&&CFGA.form&&!LS.get("hy_push")&&!LS.get("hy_pushx")&&!LS.get("hy_wiz")&&(pushOK()||isIOS()||notChrome())){LS.set("hy_wiz","1");setTimeout(()=>{if(!$(".sheet"))pushWiz()},1800)}}
 
 function allNames(){const s=new Map();(D.names||[]).forEach(n=>s.set(nz(n),n));(D.days||[]).forEach(d=>d.tables.forEach(t=>t.rows.forEach(r=>{if(r.n&&r.n!=="???"&&!s.has(nz(r.n)))s.set(nz(r.n),r.n)})));return[...s.values()].sort((a,b)=>a.localeCompare(b,"es"))}
 function showPicker(){const p=$("#picker"),L=$("#plist"),q=$("#psearch");p.classList.remove("hidden");
@@ -505,6 +530,15 @@ function hTipo(){const o=hGet(),t=o.tipo==="extra"?"extra":"fijo",s=document.cre
   <button class="it" data-t="x" style="background:none;text-align:center;color:var(--mu)">Cerrar</button></div>`;
  document.body.appendChild(s);
  s.onclick=e=>{const b=e.target.closest("button[data-t]");if(e.target===s||b&&b.dataset.t==="x"){s.remove();return}if(!b)return;const o2=hGet();o2.tipo=b.dataset.t;hPut(o2);s.remove();HW=null;HM=null;if(VIEW==="hor")vHor();toast(o2.tipo==="extra"?"⭐ Ahora estás como Extra: horas por semana, todas se cobran":"🏠 Ahora estás como Fijo: horas por mes del 26 al 25")}}
+/* ---------- Navidad: cabecera del 23/12 al 6/01 y felicitación una sola vez desde el 24/12 ---------- */
+function xmas(){try{const t=isoOf(new Date());if(t<"2026-12-23"||t>"2027-01-06")return;const hd=$("#hdr");
+ if(hd&&!hd.classList.contains("xmas")){hd.classList.add("xmas");const tt=$("#htitle");if(tt&&!tt.querySelector(".xtag"))tt.insertAdjacentHTML("beforeend",' <span class="xtag">🎄 Felices fiestas</span>');
+  const C=["#ff4d4d","#ffd34d","#4dff88","#4dc3ff","#ff7ae6"],L=document.createElement("div");L.className="xlights";L.innerHTML='<svg viewBox="0 0 390 18" preserveAspectRatio="none"><path d="M0 4 Q 24 14 48 4 T 96 4 T 144 4 T 192 4 T 240 4 T 288 4 T 336 4 T 384 4 T 432 4" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.5"/></svg>';
+  const n=Math.ceil((innerWidth||390)/24);for(let i=0;i<n;i++){const b=document.createElement("i"),p=12+i*24;b.style.left=(p/390*100)+"%";b.style.top=(p%48<24?8:4)+"px";b.style.background=C[i%5];b.style.color=C[i%5];b.style.animationDelay=(i%3*.5)+"s";L.appendChild(b)}hd.appendChild(L)}
+ if(t>="2026-12-24"&&ME&&!LS.get("hy_xm26")&&!$(".xmov")){LS.set("hy_xm26","1");const nm=eh(String(ME).split(" ")[0]),ov=document.createElement("div");ov.className="xmov";
+  ov.innerHTML='<div class="xmc"><span class="tr" style="left:-8px">🎄</span><span class="tr" style="right:-8px">🎄</span><img class="lg" src="icon-192.png" alt=""><h2>¡Felices fiestas, '+nm+'! <span>🎄 y un próspero 2027 ✨</span></h2><p>Gracias por todo tu esfuerzo y tus ganas este año. Sin vosotros nada de esto sería posible.<br><b class="gold">Os deseamos unas fiestas llenas de alegría.</b></p><button type="button">¡Gracias! Ver mi horario</button></div>';
+  const c=ov.querySelector(".xmc");for(let i=0;i<18;i++){const s=document.createElement("span");s.className="fl";s.textContent="❄";s.style.left=Math.random()*100+"%";s.style.top=(Math.random()*500-40)+"px";s.style.fontSize=(8+Math.random()*12)+"px";s.style.animationDuration=(7+Math.random()*8)+"s";s.style.animationDelay=(-Math.random()*10)+"s";c.appendChild(s)}
+  ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest("button"))ov.remove()});document.body.appendChild(ov)}}catch(e){}}
 /* ---------- Avisos suaves: recordatorio de horas y cuenta atrás (1 vez al día) ---------- */
 function nudges(){const el=$("#nudge");if(!el||!D||!ME)return;const t=new Date(),tI=isoOf(t);let h="";
  // Recordatorio de horas: solo si ya usa «Mis horas», solo por AYER y solo hasta que lo apunte o lo descarte
