@@ -86,7 +86,7 @@ nav button.on{color:var(--ac)}
 .bar{display:grid;grid-template-columns:repeat(18,1fr);height:9px;border-radius:5px;overflow:hidden;background:var(--hd);margin-top:4px}
 .bar span{display:block}
 .grid{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card)}
-.grid{--nw:150px;--kw:30px;--ew:58px;--cw:46px}@media(max-width:700px){.grid{--nw:104px;--kw:24px;--ew:46px;--cw:40px}}
+.grid{--nw:150px;--kw:30px;--ew:58px;--cw:46px}@media(max-width:700px){.grid{--nw:104px;--kw:24px;--ew:52px;--cw:40px}}
 .grid table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font:700 11px "DM Sans",Arial,sans-serif}
 .grid th,.grid td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);height:27px;padding:0;text-align:center;white-space:nowrap;overflow:hidden;color:#000}
 .grid th{background:var(--hd);color:var(--mu);font-weight:600;font-size:11px;letter-spacing:.03em}
@@ -95,7 +95,7 @@ nav button.on{color:var(--ac)}
 .grid td.gk{font-weight:700;font-size:12px;position:sticky;left:var(--nw);z-index:2;background:var(--card);color:var(--mu)}
 .grid th.ghk{position:sticky;left:var(--nw);z-index:3}
 .grid th.gent,.grid td.ge{position:sticky;left:calc(var(--nw) + var(--kw));box-shadow:4px 0 6px -4px rgba(0,0,0,.35)}.grid th.gent{z-index:3;color:var(--fg);font-weight:700}
-.grid td.ge{z-index:2;font-weight:800;font-size:13px;line-height:1.15;background:var(--card);color:var(--fg);border-right:2px solid var(--mu)}
+.grid td.ge{z-index:2;background:linear-gradient(90deg,#fbf3f1,#f6e9e6);border-right:0;padding:2px 3px}.grid th.gent{background:#efe0dc!important;color:#6b1e17!important;font-size:10.5px;letter-spacing:0}.grid td.ge .gep{display:block;margin:1px auto;width:fit-content;min-width:36px;padding:2px 5px;border-radius:999px;font:800 11.5px/1.15 "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.08)}
 @media(max-width:700px){.grid td.gn{font-size:12px;line-height:1.1;padding:2px 5px;white-space:normal;overflow-wrap:anywhere}}
 .grid tr.mine td.gn{box-shadow:inset 4px 0 0 var(--ac);text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:2px}
 .grid td.lg{overflow:visible;text-align:left}.grid td.lg span{position:sticky;left:calc(var(--nw) + var(--kw) + var(--ew) + 4px);display:inline-block;max-width:min(100%,96px);padding:1px 4px;white-space:normal;line-height:1.1;vertical-align:middle}
@@ -365,9 +365,9 @@ function vEq(){const el=$("#v-eq"),days=D.days||[],t=isoOf(new Date());if(!days.
     const lbl=ss.map(s=>`${T(s.a)}–${s.b>=24?"0:00":T(s.b)}${s.p?` <i>${eh(s.p)}</i>`:""}`).join(" · ");const tg=cellTags(r,ss.map(s=>s.p));
     h+=`<div class="pr${mine?" mine":""}"><div class="pn${r.s?" strike":""}">${r.nc?`<em style="background:${NC[r.nc]}"></em>`:""}${eh(r.n)}</div><div class="pt"><small>${lbl||"—"}${tg.length?` <i>· ${eh(tg.join(" · "))}</i>`:""}</small><div class="bar">${bar}</div></div></div>`})})}
  else{let H1=24,H0=7;day.tables.forEach(tb=>tb.rows.forEach(r=>(r.c||[]).forEach(c=>{H0=Math.min(H0,c[0])})));H1=Math.max(18,...day.tables.flatMap(tb=>tb.rows.flatMap(r=>(r.c||[]).map(c=>c[0]))));const NH=H1-H0+1;
-   h+=`<div class="grid"><table style="min-width:calc(var(--nw) + var(--kw) + var(--ew) + ${NH} * var(--cw))"><colgroup><col style="width:var(--nw)"><col style="width:var(--kw)"><col style="width:var(--ew)">${"<col>".repeat(NH)}</colgroup>`;day.tables.forEach((tb,ti)=>{if(ti)h+=`<tr class="sepb"><td colspan="${NH+3}"></td></tr>`;h+=`<tr><th class="gh">${eh(tb.hd)}</th><th class="ghk"></th><th class="gent">Entra</th>${[...Array(NH)].map((_,i)=>`<th>${T(H0+i)}</th>`).join("")}</tr>`;
+   h+=`<div class="grid"><table style="min-width:calc(var(--nw) + var(--kw) + var(--ew) + ${NH} * var(--cw))"><colgroup><col style="width:var(--nw)"><col style="width:var(--kw)"><col style="width:var(--ew)">${"<col>".repeat(NH)}</colgroup>`;day.tables.forEach((tb,ti)=>{if(ti)h+=`<tr class="sepb"><td colspan="${NH+3}"></td></tr>`;h+=`<tr><th class="gh">${eh(tb.hd)}</th><th class="ghk"></th><th class="gent">🕘 Entra</th>${[...Array(NH)].map((_,i)=>`<th>${T(H0+i)}</th>`).join("")}</tr>`;
    tb.rows.forEach(r=>{const mp={};(r.c||[]).forEach(c=>mp[c[0]]=c);const kb=r.kc==="or"?"#ffc000":NC[r.kc]||"",mine=r.n&&nz(r.n)===nz(ME);
-    h+=`<tr class="${mine?"mine":""}"><td class="gn${r.s?" strike":""}" style="${r.nc?"background:"+NC[r.nc]+";color:#000":""}">${eh(r.n)}</td><td class="gk" style="${kb?"background:"+kb+";color:#000":""}">${eh(r.num)}</td><td class="ge">${r.n?segs(r).map(s=>T(s.a)).join("<br>"):""}</td>`;
+    h+=`<tr class="${mine?"mine":""}"><td class="gn${r.s?" strike":""}" style="${r.nc?"background:"+NC[r.nc]+";color:#000":""}">${eh(r.n)}</td><td class="gk" style="${kb?"background:"+kb+";color:#000":""}">${eh(r.num)}</td><td class="ge">${r.n?segs(r).map(s=>{let bg="";for(let q=Math.floor(s.a);q<=Math.floor(s.a)+3&&!bg;q++)bg=(mp[q]||[])[1]||"";bg=bg||"#e9edf8";return `<span class="gep" style="background:${bg};color:${lum(bg)<.4?"#fff":"#000"}">${T(s.a)}</span>`}).join(""):""}</td>`;
     /* un texto (puesto, sala) ocupa las celdas vacías del mismo color que le siguen, para que se lea entero */
     for(let hh=H0;hh<=H1;hh++){const c=mp[hh],bg=c&&c[1]?c[1]:"",tx=c?c[2]:"";let sp=1;if(tx&&tm(tx)===null)while(hh+sp<=H1&&!((mp[hh+sp]||[])[2])&&((mp[hh+sp]||[])[1]||"")===bg)sp++;
      h+=`<td${sp>1?` colspan="${sp}"`:""} class="${tx&&tm(tx)===null?"lg":""}" style="${bg?"background:"+bg+(lum(bg)<.4?";color:#fff":""):""}">${tx&&tm(tx)===null?`<span>${eh(tx)}</span>`:eh(tx)}</td>`;hh+=sp-1}h+=`</tr>`})});h+=`</table></div>`}
